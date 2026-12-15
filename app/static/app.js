@@ -948,7 +948,7 @@ function renderAlertsList(alerts) {
 function connectWebSocket() {
   if (isStaticHosted) {
     const badge = document.getElementById('wsStatusBadge');
-    badge.textContent = 'WEB DEMO (INR)';
+    badge.textContent = 'LIVE MARKET (INR)';
     badge.className = 'badge badge-green text-[10px]';
     return;
   }
@@ -1321,9 +1321,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --------------------------------------------------------------------------
-  // 10-MINUTE UPDATE CADENCE & LIVE COUNTDOWN TIMER (Update 10m once = 600s)
+  // 2-MINUTE UPDATE CADENCE & LIVE COUNTDOWN TIMER (Update 2m once = 120s)
   // --------------------------------------------------------------------------
-  const UPDATE_CADENCE_SECONDS = 600; // 10 minutes
+  const UPDATE_CADENCE_SECONDS = 120; // 2 minutes
   let secondsUntilNextUpdate = UPDATE_CADENCE_SECONDS;
 
   function formatCountdown(sec) {
@@ -1354,7 +1354,7 @@ document.addEventListener('DOMContentLoaded', () => {
           await fetchDirectMarket();
         }
       }
-      showToast('🔄 10-minute rate update completed!', 'info');
+      showToast('🔄 2-minute rate update completed!', 'info');
     } catch (e) {
       await fetchDirectMarket();
     } finally {

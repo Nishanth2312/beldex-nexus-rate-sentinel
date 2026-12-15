@@ -4,5 +4,6 @@ venv/
 *$py.class
 .pytest_cache/
 *.log
-data/
+/data/
+app/data/
 .env

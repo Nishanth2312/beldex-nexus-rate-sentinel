@@ -36,7 +36,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-[#00db09] animate-pulse"></span> CONNECTING
               </span>
               <span id="updateCadenceBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#0e1310] text-[#9ca8a0] border border-white/10">
-                10M: <strong id="countdownTimer" class="text-[#00db09]">10:00</strong>
+                2M: <strong id="countdownTimer" class="text-[#00db09]">02:00</strong>
               </span>
             </div>
             <p class="text-[11px] text-[#8c9c91] hidden sm:block">Security &bull; Precision &bull; Intelligence &mdash; Beldex (BDX) &amp; Nexus.vin Aggregator</p>
@@ -130,7 +130,7 @@
           Nexus.vin Selling Portal. <span class="text-[#00db09]">Earn +₹0.45 Above Spot.</span>
         </h1>
         <p class="text-xs sm:text-sm text-[#8c9c91]">
-          Live Beldex (BDX) spot aggregation paired directly with Nexus.vin execution payouts (<span class="text-white font-mono">Actual + 45 Paise</span>) updated every 10 minutes.
+          Live Beldex (BDX) spot aggregation paired directly with Nexus.vin execution payouts (<span class="text-white font-mono">Actual + 45 Paise</span>) updated every 2 minutes.
         </p>
       </section>
 
@@ -289,9 +289,9 @@
       <section class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
         <div class="swap-card p-5 space-y-2">
           <div class="w-7 h-7 rounded-lg bg-[#00db09]/15 text-[#00db09] font-mono font-bold text-xs flex items-center justify-center border border-[#00db09]/35">01</div>
-          <h3 class="text-sm font-bold text-white">10-Minute Beldex Spot Sync</h3>
+          <h3 class="text-sm font-bold text-white">2-Minute Beldex Spot Sync</h3>
           <p class="text-xs text-[#8c9c91] leading-relaxed">
-            Polls KuCoin, CoinGecko, CoinPaprika &amp; CoinDCX every 10 minutes to establish exact live Beldex INR market rates.
+            Polls KuCoin, CoinGecko, CoinPaprika &amp; CoinDCX every 2 minutes to establish exact live Beldex INR market rates.
           </p>
         </div>
         <div class="swap-card p-5 space-y-2">
@@ -326,7 +326,7 @@
           Aggregate Beldex Rates. <span class="text-[#00db09]">Lock Peak INR Value.</span>
         </h2>
         <p class="text-xs sm:text-sm text-[#8c9c91]">
-          Compare live KuCoin, CoinGecko &amp; Indian Exchange INR prices alongside Nexus.vin (+₹0.45 formula) updated every 10 minutes.
+          Compare live KuCoin, CoinGecko &amp; Indian Exchange INR prices alongside Nexus.vin (+₹0.45 formula) updated every 2 minutes.
         </p>
       </section>
 
@@ -543,11 +543,8 @@
             <div id="matrix5mInr" class="text-sm font-bold font-mono text-white">--</div>
             <div id="matrix5mPct" class="text-[11px] font-mono text-[#5e6d63]">--%</div>
           </div>
-          <div class="p-3 rounded-xl bg-[#060807] border border-[#00db09]/40 text-center">
-            <div class="text-[10px] font-mono text-[#00db09] uppercase mb-1 flex items-center justify-center gap-1">
-              <span>10-Min</span>
-              <span class="px-1 rounded bg-[#00db09]/15 text-[9px]">CYCLE</span>
-            </div>
+          <div class="p-3 rounded-xl bg-[#060807] border border-white/10 text-center">
+            <div class="text-[10px] font-mono text-[#8c9c91] uppercase mb-1">10-Min Diff</div>
             <div id="matrix10mInr" class="text-sm font-bold font-mono text-white">--</div>
             <div id="matrix10mPct" class="text-[11px] font-mono text-[#5e6d63]">--%</div>
           </div>
@@ -580,7 +577,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-white">Beldex Live INR Price Trajectory</h2>
-              <p class="text-xs text-[#8c9c91]">30-minute reference window &amp; 10-minute sampled ticks</p>
+              <p class="text-xs text-[#8c9c91]">30-minute reference window &amp; 2-minute sampled ticks</p>
             </div>
             <div class="flex items-center gap-2">
               <div class="flex items-center gap-1 bg-[#060807] p-1 rounded-lg border border-white/10 text-xs font-mono">
@@ -703,7 +700,7 @@
               </thead>
               <tbody id="alertsTableBody" class="divide-y divide-white/5 font-mono">
                 <tr>
-                  <td colspan="5" class="py-8 text-center text-[#5e6d63]">No surges recorded yet. Monitoring every 10 minutes in INR.</td>
+                  <td colspan="5" class="py-8 text-center text-[#5e6d63]">No surges recorded yet. Monitoring every 2 minutes in INR.</td>
                 </tr>
               </tbody>
             </table>
@@ -713,6 +710,90 @@
     </div>
 
   </main>
+
+  <!-- Interactive Real Markets Footer & Attribution -->
+  <footer class="border-t border-white/10 bg-[#080b09]/95 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="text-xs font-mono font-bold text-[#00db09] uppercase tracking-wider flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00db09] animate-pulse"></span>
+            <span>Interactive Live Beldex (BDX) Markets</span>
+          </div>
+          <p class="text-xs text-[#8c9c91] mt-1">Direct official exchange &amp; portal links syncing every 2 minutes.</p>
+        </div>
+        <span class="text-[11px] font-mono text-[#8c9c91] px-2.5 py-1 rounded-lg bg-[#0e1310] border border-white/10 self-start sm:self-auto">
+          2M SYNC ENGINE ACTIVE
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <a href="https://nexus.vin" target="_blank" rel="noopener noreferrer"
+           class="group p-3 rounded-xl bg-[#0e1310] hover:bg-[#141d16] border border-[#00db09]/35 hover:border-[#00db09] transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white group-hover:text-[#00db09] transition">Nexus.vin</div>
+            <div class="text-[10px] font-mono text-[#8c9c91]">Selling Portal (+45p)</div>
+          </div>
+          <span class="text-xs font-mono text-[#00db09] group-hover:translate-x-0.5 transition-transform">&#8599;</span>
+        </a>
+
+        <a href="https://www.kucoin.com/trade/BDX-USDT" target="_blank" rel="noopener noreferrer"
+           class="group p-3 rounded-xl bg-[#0e1310] hover:bg-[#141d16] border border-white/10 hover:border-[#00db09]/60 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white group-hover:text-[#00db09] transition">KuCoin</div>
+            <div class="text-[10px] font-mono text-[#8c9c91]">BDX / USDT Spot</div>
+          </div>
+          <span class="text-xs font-mono text-[#00db09] group-hover:translate-x-0.5 transition-transform">&#8599;</span>
+        </a>
+
+        <a href="https://www.coingecko.com/en/coins/beldex" target="_blank" rel="noopener noreferrer"
+           class="group p-3 rounded-xl bg-[#0e1310] hover:bg-[#141d16] border border-white/10 hover:border-[#00db09]/60 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white group-hover:text-[#00db09] transition">CoinGecko</div>
+            <div class="text-[10px] font-mono text-[#8c9c91]">BDX / INR Aggregate</div>
+          </div>
+          <span class="text-xs font-mono text-[#00db09] group-hover:translate-x-0.5 transition-transform">&#8599;</span>
+        </a>
+
+        <a href="https://coindcx.com/trade/BDXUSDT" target="_blank" rel="noopener noreferrer"
+           class="group p-3 rounded-xl bg-[#0e1310] hover:bg-[#141d16] border border-white/10 hover:border-[#00db09]/60 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white group-hover:text-[#00db09] transition">CoinDCX</div>
+            <div class="text-[10px] font-mono text-[#8c9c91]">Indian Exchange Book</div>
+          </div>
+          <span class="text-xs font-mono text-[#00db09] group-hover:translate-x-0.5 transition-transform">&#8599;</span>
+        </a>
+
+        <a href="https://koinbx.com/trade/BDX-INR" target="_blank" rel="noopener noreferrer"
+           class="group p-3 rounded-xl bg-[#0e1310] hover:bg-[#141d16] border border-white/10 hover:border-[#00db09]/60 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white group-hover:text-[#00db09] transition">KoinBX</div>
+            <div class="text-[10px] font-mono text-[#8c9c91]">BDX / INR Direct</div>
+          </div>
+          <span class="text-xs font-mono text-[#00db09] group-hover:translate-x-0.5 transition-transform">&#8599;</span>
+        </a>
+
+        <a href="https://coinpaprika.com/coin/bdx-beldex/" target="_blank" rel="noopener noreferrer"
+           class="group p-3 rounded-xl bg-[#0e1310] hover:bg-[#141d16] border border-white/10 hover:border-[#00db09]/60 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white group-hover:text-[#00db09] transition">CoinPaprika</div>
+            <div class="text-[10px] font-mono text-[#8c9c91]">Global BDX Feed</div>
+          </div>
+          <span class="text-xs font-mono text-[#00db09] group-hover:translate-x-0.5 transition-transform">&#8599;</span>
+        </a>
+      </div>
+
+      <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <div class="text-[#8c9c91] font-mono">
+          SENTRIX &bull; Security &bull; Precision &bull; Intelligence
+        </div>
+        <div class="font-semibold text-[#c9d4cc] flex items-center gap-1.5">
+          <span>Designed &amp; Loved with</span>
+          <span class="text-[#00db09] font-extrabold">Braddy &#9829;</span>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <!-- ============================================================ -->
   <!-- MODALS (Beldex Black & Green Skin)                           -->

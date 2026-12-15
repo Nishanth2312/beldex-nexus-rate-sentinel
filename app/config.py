@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     debug: bool = False
     
     # Monitoring Engine
-    poll_interval_seconds: int = 600          # Update cadence: 10 minutes once (600s)
+    poll_interval_seconds: int = 120          # Update cadence: 2 minutes once (120s)
     diff_window_minutes: int = 10             # Primary diff window: 10m
     surge_threshold_percent_30m: float = 3.0  # Alert when increase >= 3%
     target_sell_price_usd: float = 0.0        # 0 = disabled

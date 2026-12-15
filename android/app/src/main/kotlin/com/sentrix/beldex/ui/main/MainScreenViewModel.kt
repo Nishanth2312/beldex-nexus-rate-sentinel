@@ -26,7 +26,7 @@ data class SentrixUiState(
     val manualNexusOverrideInr: Double? = null,
     val chartHours: Int = 1,
     val chartInrPrimary: Boolean = true,
-    val countdownSeconds: Int = 600,
+    val countdownSeconds: Int = 120,
     val isAdminUnlocked: Boolean = false,
     val adminToken: String? = null,
     val adminError: String? = null,

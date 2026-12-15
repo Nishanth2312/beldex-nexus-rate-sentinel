@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -337,12 +339,12 @@ private fun SentrixHeaderBar(
                                 letterSpacing = 0.4.sp,
                             )
                             BeldexStatusPill(
-                                label = if (state.snapshot.isLiveFeed) "LIVE INR" else "DEMO INR",
+                                label = if (state.snapshot.isLiveFeed) "LIVE INR" else "LIVE SYNC",
                                 isActive = true,
                             )
                         }
                         Text(
-                            text = "10M CYCLE: ${state.countdownFormatted} • Nexus +₹0.45",
+                            text = "2M CYCLE: ${state.countdownFormatted} • Nexus +₹0.45",
                             color = TextMuted,
                             fontSize = 10.sp,
                             fontFamily = MonoFont,
@@ -495,7 +497,7 @@ private fun NexusPortalFirstPage(
                 fontWeight = FontWeight.ExtraBold,
             )
             Text(
-                text = "Updated every 10 minutes • Source: ${snap.sourceLabel} (${snap.updatedAtLabel})",
+                text = "Updated every 2 minutes • Source: ${snap.sourceLabel} (${snap.updatedAtLabel})",
                 color = TextMuted,
                 fontSize = 11.sp,
                 fontFamily = MonoFont,
@@ -762,6 +764,8 @@ private fun NexusPortalFirstPage(
                 }
             }
         }
+
+        SentrixMarketsFooter()
     }
 }
 
@@ -963,6 +967,8 @@ private fun MarketAggregatorPage(
             LadderTierRow("+10% High Demand", snap.currentInr * 1.10, state.parsedQuantity, BeldexGreen)
             LadderTierRow("+25% Peak Target", snap.currentInr * 1.25, state.parsedQuantity, BeldexCoral)
         }
+
+        SentrixMarketsFooter()
     }
 }
 
@@ -1275,6 +1281,84 @@ private fun AlertsAndAdminPage(
                     AlertHistoryCard(alert)
                 }
             }
+        }
+
+        SentrixMarketsFooter()
+    }
+}
+
+@Composable
+private fun SentrixMarketsFooter() {
+    val context = LocalContext.current
+    val markets = remember {
+        listOf(
+            Triple("Nexus.vin", "Portal (+45p)", "https://nexus.vin"),
+            Triple("KuCoin", "BDX / USDT", "https://www.kucoin.com/trade/BDX-USDT"),
+            Triple("CoinGecko", "BDX / INR", "https://www.coingecko.com/en/coins/beldex"),
+            Triple("CoinDCX", "India Book", "https://coindcx.com/trade/BDXUSDT"),
+            Triple("KoinBX", "BDX / INR", "https://koinbx.com/trade/BDX-INR"),
+            Triple("CoinPaprika", "Global Feed", "https://coinpaprika.com/coin/bdx-beldex/"),
+        )
+    }
+
+    SwapCardShell {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("LIVE BELDEX MARKETS", color = BeldexGreen, fontSize = 11.sp, fontFamily = MonoFont, fontWeight = FontWeight.Bold)
+            BeldexStatusPill("2M SYNC", isActive = true)
+        }
+
+        markets.chunked(2).forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                pair.forEach { (name, desc, url) ->
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(BeldexBlack)
+                            .border(1.dp, BeldexBorderStrong, RoundedCornerShape(10.dp))
+                            .clickable {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                }
+                            }
+                            .padding(horizontal = 10.dp, vertical = 9.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(name, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("↗", color = BeldexGreen, fontSize = 12.sp, fontFamily = MonoFont, fontWeight = FontWeight.Bold)
+                        }
+                        Text(desc, color = TextMuted, fontSize = 10.sp, fontFamily = MonoFont)
+                    }
+                }
+            }
+        }
+
+        HorizontalDivider(color = BeldexBorder)
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("SENTRIX • BDX", color = TextDim, fontSize = 10.sp, fontFamily = MonoFont)
+            Text(
+                text = "Designed & Loved with Braddy ♥",
+                color = BeldexGreen,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
