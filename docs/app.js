@@ -114,7 +114,7 @@ function playAlertChime() {
 // Toast Notification
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
-  const bg = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-[#fbff2d] text-[#0c0d10]');
+  const bg = type === 'success' ? 'bg-[#03c00b] text-[#040805] font-bold' : (type === 'error' ? 'bg-rose-600 text-white' : 'bg-[#00db09] text-[#040805] font-bold');
   toast.className = `fixed bottom-4 right-4 ${bg} text-white px-4 py-3 rounded-lg shadow-xl text-xs font-semibold z-50 transition-all duration-300 transform translate-y-4 opacity-0`;
   toast.textContent = message;
   document.body.appendChild(toast);
@@ -263,7 +263,7 @@ function updateHeroDisplay(analysis) {
 
     if (analysis.is_high_demand_surge || analysis.is_target_sell_reached) {
       playAlertChime();
-      banner.className = "p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/60 flex items-center justify-between gap-3 shadow-lg shadow-emerald-500/15";
+      banner.className = "p-3.5 rounded-xl bg-[#00db09]/15 border border-[#00db09]/65 flex items-center justify-between gap-3 shadow-lg shadow-[#00db09]/15";
       signalTitle.className = "text-xs font-black text-emerald-300 uppercase tracking-wide";
       signalTitle.textContent = "🚨 " + (analysis.recommendation || "STRONG SELL OPPORTUNITY");
       signalDesc.textContent = (analysis.alert_reasons && analysis.alert_reasons.length) 
@@ -271,7 +271,7 @@ function updateHeroDisplay(analysis) {
         : `30-Minute INR Surge +${diffPct.toFixed(2)}% detected!`;
       glow.className = "absolute -right-20 -top-20 w-80 h-80 rounded-full bg-emerald-500/30 blur-3xl pointer-events-none";
     } else {
-      banner.className = "p-3.5 rounded-xl bg-[#15171c] border border-emerald-500/25 flex items-center justify-between gap-3";
+      banner.className = "p-3.5 rounded-xl bg-[#0e1310] border border-[#00db09]/30 flex items-center justify-between gap-3";
       signalTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wide";
       signalTitle.textContent = analysis.recommendation || "HOLD / MONITOR";
       signalDesc.textContent = `30m INR Diff is ${sign}₹${Math.abs(diffInr || 0).toFixed(2)} (${sign}${Math.abs(diffPct).toFixed(2)}%). Sentrix will alert you on high demand spikes.`;
@@ -425,15 +425,22 @@ function switchMainView(viewName) {
   const nexusSection = document.getElementById('sectionNexusMenu');
   const tabDash = document.getElementById('navTabDashboard');
   const tabNexus = document.getElementById('navTabNexusMenu');
+  const tabLadder = document.getElementById('navTabTargetLadder');
   
   if (viewName === 'nexus') {
     if (dashSection) dashSection.classList.add('hidden');
     if (nexusSection) nexusSection.classList.remove('hidden');
     if (tabDash) {
-      tabDash.className = 'nav-tab px-4 py-2 rounded-xl font-bold transition-all text-slate-300 hover:bg-slate-800/50 border border-transparent flex items-center gap-2 whitespace-nowrap';
+      tabDash.className = 'nav-tab px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
+      tabDash.setAttribute('aria-selected', 'false');
+    }
+    if (tabLadder) {
+      tabLadder.className = 'nav-tab px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
+      tabLadder.setAttribute('aria-selected', 'false');
     }
     if (tabNexus) {
       tabNexus.className = 'nav-tab active px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
+      tabNexus.setAttribute('aria-selected', 'true');
     }
     updateNexusMenuUI();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -442,10 +449,19 @@ function switchMainView(viewName) {
     if (dashSection) dashSection.classList.remove('hidden');
     if (tabDash) {
       tabDash.className = 'nav-tab active px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
+      tabDash.setAttribute('aria-selected', 'true');
+    }
+    if (tabLadder) {
+      tabLadder.className = 'nav-tab px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
+      tabLadder.setAttribute('aria-selected', 'false');
     }
     if (tabNexus) {
       tabNexus.className = 'nav-tab px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
+      tabNexus.setAttribute('aria-selected', 'false');
     }
+    requestAnimationFrame(() => {
+      if (priceChart) priceChart.resize();
+    });
   }
 }
 
@@ -478,19 +494,19 @@ function initChart() {
         {
           label: 'BDX Rate (INR ₹)',
           data: [],
-          borderColor: '#fbff2d',
+          borderColor: '#00db09',
           borderWidth: 2.5,
-          backgroundColor: 'rgba(251, 255, 45, 0.12)',
+          backgroundColor: 'rgba(0, 219, 9, 0.12)',
           fill: true,
           tension: 0.25,
           pointRadius: 2,
           pointHoverRadius: 6,
-          pointBackgroundColor: '#fbff2d'
+          pointBackgroundColor: '#00db09'
         },
         {
           label: '30m Reference Level (INR)',
           data: [],
-          borderColor: '#989fab',
+          borderColor: '#8c9c91',
           borderWidth: 1.5,
           borderDash: [5, 5],
           pointRadius: 0,
@@ -509,14 +525,14 @@ function initChart() {
         legend: {
           display: true,
           position: 'top',
-          labels: { color: '#a7adb9', font: { size: 11 } }
+          labels: { color: '#9ca8a0', font: { size: 11 } }
         },
         tooltip: {
-          backgroundColor: '#16181f',
-          borderColor: 'rgba(255, 255, 255, 0.14)',
+          backgroundColor: '#0e1310',
+          borderColor: 'rgba(0, 219, 9, 0.35)',
           borderWidth: 1,
-          titleColor: '#f5f6fa',
-          bodyColor: '#fbff2d',
+          titleColor: '#f4f7f5',
+          bodyColor: '#00db09',
           padding: 10,
           callbacks: {
             label: function(context) {
@@ -527,11 +543,11 @@ function initChart() {
       },
       scales: {
         x: {
-          grid: { color: '#1f232e' },
-          ticks: { color: '#8d94a3', maxRotation: 0, font: { size: 10 } }
+          grid: { color: '#161e18' },
+          ticks: { color: '#8c9c91', maxRotation: 0, font: { size: 10 } }
         },
         y: {
-          grid: { color: '#1f232e' },
+          grid: { color: '#161e18' },
           ticks: {
             color: '#8d94a3',
             font: { size: 10 },
@@ -904,7 +920,7 @@ function renderAlertsList(alerts) {
   countBadge.textContent = `${alerts.length} Dispatched`;
   tbody.innerHTML = alerts.map(a => {
     const channels = (a.channels_sent || []).map(c => `
-      <span class="px-1.5 py-0.5 rounded bg-[#fbff2d]/15 text-[#fbff2d] border border-[#fbff2d]/30 font-mono text-[10px] uppercase">${c}</span>
+      <span class="px-1.5 py-0.5 rounded bg-[#00db09]/15 text-[#00db09] border border-[#00db09]/35 font-mono text-[10px] uppercase">${c}</span>
     `).join(' ');
 
     const diffBadge = a.diff_30m_pct >= 0
@@ -1293,6 +1309,7 @@ function setupBookmarklet() {
 // Initial Boot
 document.addEventListener('DOMContentLoaded', () => {
   initChart();
+  switchMainView('nexus');
   checkAdminSession();
   connectWebSocket();
   loadConfig();
@@ -1382,8 +1399,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = document.getElementById(b.id);
         if (btn) {
           btn.className = b.hours === hours
-            ? 'px-2.5 py-1 rounded bg-[#fbff2d] text-[#0c0d10] font-bold'
-            : 'px-2.5 py-1 rounded text-[#989fab] hover:text-white';
+            ? 'px-2.5 py-1 rounded bg-[#00db09] text-[#040805] font-bold'
+            : 'px-2.5 py-1 rounded text-[#8c9c91] hover:text-white';
         }
       });
       renderChartData();
@@ -1826,11 +1843,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const applySwapModeButtons = () => {
     if (!btnModeFloating || !btnModeFixed) return;
     if (window.sentrixSwapMode === 'floating') {
-      btnModeFloating.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#fbff2d] text-[#0c0d10] transition';
-      btnModeFixed.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#989fab] hover:text-white transition';
+      btnModeFloating.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00db09] text-[#040805] transition';
+      btnModeFixed.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8c9c91] hover:text-white transition';
     } else {
-      btnModeFixed.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#fbff2d] text-[#0c0d10] transition';
-      btnModeFloating.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#989fab] hover:text-white transition';
+      btnModeFixed.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00db09] text-[#040805] transition';
+      btnModeFloating.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8c9c91] hover:text-white transition';
     }
     syncSwapSpaceHero();
   };
@@ -1867,9 +1884,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.btn-swap-preset').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.btn-swap-preset').forEach(b => {
-        b.className = 'btn-swap-preset px-2 py-0.5 rounded bg-[#0c0d10] hover:bg-[#222632] border border-white/10 text-[10px] font-mono text-[#d3d7e0] transition';
+        b.className = 'btn-swap-preset px-2 py-0.5 rounded bg-[#060807] hover:bg-[#141b16] border border-white/10 text-[10px] font-mono text-[#c9d4cc] transition';
       });
-      btn.className = 'btn-swap-preset px-2 py-0.5 rounded bg-[#0c0d10] hover:bg-[#222632] border border-[#fbff2d]/40 text-[10px] font-mono text-[#fbff2d] transition';
+      btn.className = 'btn-swap-preset px-2 py-0.5 rounded bg-[#060807] hover:bg-[#141b16] border border-[#00db09]/45 text-[10px] font-mono text-[#00db09] transition';
       if (swapSellInput) swapSellInput.value = btn.dataset.swapAmount;
       propagateHoldings(btn.dataset.swapAmount, swapSellInput);
     });
@@ -1886,9 +1903,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.btn-calc-preset').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.btn-calc-preset').forEach(b => {
-        b.className = 'btn-calc-preset px-2.5 py-1 rounded bg-[#0c0d10] hover:bg-[#1e222c] border border-white/10 text-xs font-mono text-[#d3d7e0]';
+        b.className = 'btn-calc-preset px-2 py-0.5 rounded bg-[#060807] hover:bg-[#141b16] border border-white/10 text-[10px] font-mono text-[#c9d4cc] transition';
       });
-      btn.className = 'btn-calc-preset px-2.5 py-1 rounded bg-[#fbff2d]/15 border border-[#fbff2d]/40 text-xs font-mono text-[#fbff2d] font-bold';
+      btn.className = 'btn-calc-preset px-2 py-0.5 rounded bg-[#00db09]/15 border border-[#00db09]/45 text-[10px] font-mono text-[#00db09] font-bold transition';
       if (nexusCalcInput) {
         nexusCalcInput.value = btn.dataset.amount;
         propagateHoldings(btn.dataset.amount, nexusCalcInput);

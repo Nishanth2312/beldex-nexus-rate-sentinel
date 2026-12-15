@@ -1,33 +1,31 @@
-/* SENTRIX — SwapSpace-Inspired Dark Noir & Electric Gold Design System */
+/* SENTRIX — Beldex Coin (BDX) Official Black & Neon Green SwapSpace Design System */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap');
 
 :root {
   color-scheme: dark;
-  --bg-main: #0c0d10;
-  --bg-elevated: #14161c;
-  --bg-card: #16181f;
-  --bg-card-sub: #1e212a;
-  --bg-input: #111318;
-  --border-color: #2a2e39;
-  --border-strong: #3a4050;
+  --bg-main: #060807;
+  --bg-elevated: #0b0e0c;
+  --bg-card: #0e1310;
+  --bg-card-sub: #141b16;
+  --bg-input: #080b09;
+  --border-color: #1c261f;
+  --border-strong: #27382b;
 
-  /* SwapSpace High-Contrast Brand Accents */
-  --brand-yellow: #fbff2d;
-  --brand-yellow-hover: #e8ec15;
-  --brand-yellow-ink: #0c0d10;
-  --brand-coral: #e35760;
-  --accent-green: #10b981;
-  --accent-green-glow: rgba(16, 185, 129, 0.22);
+  /* Official Beldex Coin (BDX) Brand Accents */
+  --brand-green: #00db09;
+  --brand-green-hover: #03c00b;
+  --brand-green-ink: #040805;
+  --brand-coral: #ef4444;
+  --accent-green: #00db09;
+  --accent-green-soft: #22c55e;
+  --accent-green-glow: rgba(0, 219, 9, 0.24);
   --accent-red: #f43f5e;
   --accent-red-glow: rgba(244, 63, 94, 0.22);
-  --accent-blue: #3b82f6;
-  --accent-amber: #fbff2d;
-  --accent-purple: #a682b4;
 
-  --text-main: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  --text-main: #f4f7f5;
+  --text-secondary: #c9d4cc;
+  --text-muted: #8c9c91;
+  --text-dim: #5e6d63;
 }
 
 * {
@@ -40,8 +38,8 @@ body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg-main);
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(251, 255, 45, 0.08), transparent 70%),
-    radial-gradient(circle at 85% 20%, rgba(227, 87, 96, 0.06), transparent 45%);
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 219, 9, 0.09), transparent 70%),
+    radial-gradient(circle at 85% 20%, rgba(3, 192, 11, 0.06), transparent 45%);
   color: var(--text-main);
   min-block-size: 100dvh;
   line-height: 1.5;
@@ -53,11 +51,10 @@ body {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Animations */
 @keyframes pulse-green {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 219, 9, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(0, 219, 9, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 219, 9, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,66 +70,61 @@ body {
   inline-size: 9px;
   block-size: 9px;
   border-radius: 50%;
-  background-color: var(--accent-green);
+  background-color: var(--brand-green);
   animation: pulse-green 2s infinite;
   display: inline-block;
   flex-shrink: 0;
 }
 
-/* SwapSpace-Style Surfaces & Cards */
+/* Beldex Black & Green SwapSpace Cards */
+.swap-card,
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.swap-card:hover,
 .card:hover {
   border-color: var(--border-strong);
 }
 
-.card-hero {
-  background: linear-gradient(160deg, #16181f 0%, #1c1f29 100%);
-  border: 1px solid #323746;
-}
-
 .swap-widget-shell {
-  background: #14161c;
-  border: 1px solid #2c313d;
+  background: #0b0f0c;
+  border: 1px solid #1f2b22;
   border-radius: 20px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75);
 }
 
 .swap-leg-box {
-  background: #1c1f27;
-  border: 1px solid #2e3340;
+  background: #111713;
+  border: 1px solid #1e2a21;
   border-radius: 14px;
-  padding: 14px 16px;
   transition: border-color 0.15s ease;
 }
 
 .swap-leg-box:focus-within {
-  border-color: var(--brand-yellow);
+  border-color: var(--brand-green);
 }
 
 .swap-offer-card {
-  background: #171921;
-  border: 1px solid #2b303d;
+  background: #0e1310;
+  border: 1px solid #1d2820;
   border-radius: 14px;
-  padding: 14px 16px;
   transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
 .swap-offer-card:hover {
-  border-color: #464d61;
-  background: #1c1f29;
+  border-color: #2c4031;
+  background: #121914;
 }
 
 .swap-offer-card.offer-best {
-  background: linear-gradient(135deg, rgba(251, 255, 45, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
-  border: 1.5px solid rgba(251, 255, 45, 0.55);
+  background: linear-gradient(135deg, rgba(0, 219, 9, 0.11) 0%, rgba(11, 15, 12, 0.96) 100%);
+  border: 1.5px solid rgba(0, 219, 9, 0.58);
+  box-shadow: 0 0 28px rgba(0, 219, 9, 0.08);
 }
 
 /* Badges */
@@ -148,39 +140,21 @@ body {
   letter-spacing: 0.04em;
 }
 
-.badge-yellow {
-  background: rgba(251, 255, 45, 0.16);
-  color: #fbff2d;
-  border: 1px solid rgba(251, 255, 45, 0.4);
-}
-
 .badge-green {
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(0, 219, 9, 0.15);
+  color: #00db09;
+  border: 1px solid rgba(0, 219, 9, 0.4);
 }
 
 .badge-red {
-  background: rgba(227, 87, 96, 0.18);
-  color: #fb7185;
-  border: 1px solid rgba(227, 87, 96, 0.4);
-}
-
-.badge-blue {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.35);
-}
-
-.badge-amber {
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
 /* Rate Status Highlights */
 .rate-surge-positive {
-  color: var(--accent-green);
+  color: var(--brand-green);
   text-shadow: 0 0 18px var(--accent-green-glow);
 }
 
@@ -192,131 +166,59 @@ body {
 /* Navigation active tab underline (WCAG 1.4.1 shape + color) */
 .nav-tab {
   position: relative;
+  color: var(--text-muted);
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.nav-tab:hover {
+  color: #ffffff;
+}
+
+.nav-tab.active {
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .nav-tab.active::after {
   content: "";
   position: absolute;
-  inset: auto 12px 0;
-  border-block-end: 2.5px solid var(--brand-yellow);
+  inset: auto 10px 0;
+  border-block-end: 2.5px solid var(--brand-green);
   border-radius: 2px;
 }
 
 /* Modals */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(6, 7, 10, 0.82);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 999;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-  overscroll-behavior: contain;
-}
-
-.modal-overlay.active {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.modal-container {
+.swap-modal {
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   border-radius: 18px;
-  inline-size: 95%;
-  max-inline-size: 650px;
   max-block-size: 90dvh;
-  overflow-y: auto;
   overscroll-behavior: contain;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
 }
 
 /* Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 9px 16px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 0.875rem;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+.btn-beldex,
+.btn-swap-yellow,
+.btn-primary {
+  background: var(--brand-green);
+  color: var(--brand-green-ink);
+  font-weight: 800;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.btn-beldex:hover,
+.btn-swap-yellow:hover,
+.btn-primary:hover {
+  background: var(--brand-green-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(0, 219, 9, 0.25);
 }
 
 .btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 2px solid var(--brand-yellow);
+  outline: 2px solid var(--brand-green);
   outline-offset: 2px;
-}
-
-.btn-swap-yellow {
-  background: var(--brand-yellow);
-  color: var(--brand-yellow-ink);
-  font-weight: 800;
-}
-.btn-swap-yellow:hover {
-  background: var(--brand-yellow-hover);
-  transform: translateY(-1px);
-}
-
-.btn-primary {
-  background: var(--brand-yellow);
-  color: var(--brand-yellow-ink);
-  font-weight: 800;
-}
-.btn-primary:hover {
-  background: var(--brand-yellow-hover);
-}
-
-.btn-success {
-  background: var(--accent-green);
-  color: #042f24;
-  font-weight: 800;
-}
-.btn-success:hover {
-  background: #059669;
-  color: #ffffff;
-}
-
-.btn-secondary {
-  background: var(--bg-card-sub);
-  color: var(--text-main);
-  border-color: var(--border-color);
-}
-.btn-secondary:hover {
-  background: #252934;
-  border-color: var(--border-strong);
-}
-
-.btn-danger {
-  background: var(--brand-coral);
-  color: #ffffff;
-}
-.btn-danger:hover {
-  background: #cf444d;
-}
-
-/* Inputs */
-.input-field {
-  inline-size: 100%;
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  color: var(--text-main);
-  padding: 9px 12px;
-  font-size: 0.875rem;
-  outline: none;
-  accent-color: var(--brand-yellow);
-}
-.input-field:focus {
-  border-color: var(--brand-yellow);
-  box-shadow: 0 0 0 2px rgba(251, 255, 45, 0.18);
 }
 
 /* Responsive Data Table */
@@ -331,7 +233,9 @@ body {
 .table-wrapper thead {
   position: sticky;
   inset-block-start: 0;
-  background: #16181f;
+  background: #0e1310;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
   z-index: 1;
 }
 
@@ -344,15 +248,15 @@ body {
   background: var(--bg-main);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2c313d;
+  background: #1f2b22;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #4b5265;
+  background: #00db09;
 }
 
 @media (forced-colors: active) {
-  .card, .swap-widget-shell, .swap-leg-box, .swap-offer-card, .btn {
+  .swap-card, .swap-widget-shell, .swap-leg-box, .swap-offer-card, .btn-beldex {
     border: 1px solid ButtonText;
   }
   .nav-tab.active::after {
