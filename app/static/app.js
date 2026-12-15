@@ -114,7 +114,7 @@ function playAlertChime() {
 // Toast Notification
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
-  const bg = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-blue-600');
+  const bg = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-[#fbff2d] text-[#0c0d10]');
   toast.className = `fixed bottom-4 right-4 ${bg} text-white px-4 py-3 rounded-lg shadow-xl text-xs font-semibold z-50 transition-all duration-300 transform translate-y-4 opacity-0`;
   toast.textContent = message;
   document.body.appendChild(toast);
@@ -247,7 +247,7 @@ function updateHeroDisplay(analysis) {
     
     diffInrElem.textContent = `${sign}₹${Math.abs(diffInr || 0).toFixed(2)}`;
     diffPctElem.textContent = `(${sign}${Math.abs(diffPct).toFixed(2)}%)`;
-    diffPctElem.className = `text-2xl md:text-3xl font-black font-mono ${isPositive ? 'rate-surge-positive' : 'rate-surge-negative'}`;
+    diffPctElem.className = `text-[11px] font-bold font-mono ${isPositive ? 'rate-surge-positive' : 'rate-surge-negative'}`;
 
     indElem.innerHTML = isPositive
       ? '<i class="fa-solid fa-arrow-trend-up text-emerald-400"></i>'
@@ -263,7 +263,7 @@ function updateHeroDisplay(analysis) {
 
     if (analysis.is_high_demand_surge || analysis.is_target_sell_reached) {
       playAlertChime();
-      banner.className = "mt-4 p-3 rounded-lg bg-emerald-950/60 border-2 border-emerald-400 flex items-center gap-3 shadow-lg shadow-emerald-500/20";
+      banner.className = "p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/60 flex items-center justify-between gap-3 shadow-lg shadow-emerald-500/15";
       signalTitle.className = "text-xs font-black text-emerald-300 uppercase tracking-wide";
       signalTitle.textContent = "🚨 " + (analysis.recommendation || "STRONG SELL OPPORTUNITY");
       signalDesc.textContent = (analysis.alert_reasons && analysis.alert_reasons.length) 
@@ -271,7 +271,7 @@ function updateHeroDisplay(analysis) {
         : `30-Minute INR Surge +${diffPct.toFixed(2)}% detected!`;
       glow.className = "absolute -right-20 -top-20 w-80 h-80 rounded-full bg-emerald-500/30 blur-3xl pointer-events-none";
     } else {
-      banner.className = "mt-4 p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30 flex items-center gap-3";
+      banner.className = "p-3.5 rounded-xl bg-[#15171c] border border-emerald-500/25 flex items-center justify-between gap-3";
       signalTitle.className = "text-xs font-bold text-emerald-400 uppercase tracking-wide";
       signalTitle.textContent = analysis.recommendation || "HOLD / MONITOR";
       signalDesc.textContent = `30m INR Diff is ${sign}₹${Math.abs(diffInr || 0).toFixed(2)} (${sign}${Math.abs(diffPct).toFixed(2)}%). Sentrix will alert you on high demand spikes.`;
@@ -340,6 +340,7 @@ function updateNexusDisplay(nexus) {
 }
 
 function updateNexusMenuUI() {
+  if (typeof syncSwapSpaceHero === 'function') syncSwapSpaceHero();
   const actualInr = latestAnalysis ? latestAnalysis.current_price_inr : (latestNexusState.actual_beldex_price_inr || 0);
   const actualUsd = latestAnalysis ? latestAnalysis.current_price_usd : (latestNexusState.actual_beldex_price_usd || 0);
   
@@ -432,7 +433,7 @@ function switchMainView(viewName) {
       tabDash.className = 'nav-tab px-4 py-2 rounded-xl font-bold transition-all text-slate-300 hover:bg-slate-800/50 border border-transparent flex items-center gap-2 whitespace-nowrap';
     }
     if (tabNexus) {
-      tabNexus.className = 'nav-tab active px-4 py-2 rounded-xl font-bold transition-all bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 flex items-center gap-2 whitespace-nowrap shadow-sm';
+      tabNexus.className = 'nav-tab active px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
     }
     updateNexusMenuUI();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -440,10 +441,10 @@ function switchMainView(viewName) {
     if (nexusSection) nexusSection.classList.add('hidden');
     if (dashSection) dashSection.classList.remove('hidden');
     if (tabDash) {
-      tabDash.className = 'nav-tab active px-4 py-2 rounded-xl font-bold transition-all bg-blue-600/30 text-blue-300 border border-blue-500/40 flex items-center gap-2 whitespace-nowrap shadow-sm';
+      tabDash.className = 'nav-tab active px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
     }
     if (tabNexus) {
-      tabNexus.className = 'nav-tab px-4 py-2 rounded-xl font-bold transition-all text-indigo-300 hover:bg-indigo-600/20 border border-transparent hover:border-indigo-500/30 flex items-center gap-2 whitespace-nowrap';
+      tabNexus.className = 'nav-tab px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2';
     }
   }
 }
@@ -462,9 +463,10 @@ function updateSellingLadder(curInr, curUsd) {
   document.getElementById('ladder5pct').textContent = getTierStr(1.05);
   document.getElementById('ladder10pct').textContent = getTierStr(1.10);
   document.getElementById('ladder25pct').textContent = getTierStr(1.25);
+  if (typeof syncSwapSpaceHero === 'function') syncSwapSpaceHero();
 }
 
-// Chart.js Setup (INR PRIMARY)
+// Chart.js Setup (INR PRIMARY — SwapSpace Dark & Gold Theme)
 function initChart() {
   const ctx = document.getElementById('priceChart').getContext('2d');
   
@@ -476,18 +478,19 @@ function initChart() {
         {
           label: 'BDX Rate (INR ₹)',
           data: [],
-          borderColor: '#10b981',
+          borderColor: '#fbff2d',
           borderWidth: 2.5,
-          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          backgroundColor: 'rgba(251, 255, 45, 0.12)',
           fill: true,
           tension: 0.25,
           pointRadius: 2,
-          pointHoverRadius: 6
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#fbff2d'
         },
         {
           label: '30m Reference Level (INR)',
           data: [],
-          borderColor: '#3b82f6',
+          borderColor: '#989fab',
           borderWidth: 1.5,
           borderDash: [5, 5],
           pointRadius: 0,
@@ -506,14 +509,14 @@ function initChart() {
         legend: {
           display: true,
           position: 'top',
-          labels: { color: '#94a3b8', font: { size: 11 } }
+          labels: { color: '#a7adb9', font: { size: 11 } }
         },
         tooltip: {
-          backgroundColor: '#131b2e',
-          borderColor: '#233154',
+          backgroundColor: '#16181f',
+          borderColor: 'rgba(255, 255, 255, 0.14)',
           borderWidth: 1,
-          titleColor: '#f8fafc',
-          bodyColor: '#34d399',
+          titleColor: '#f5f6fa',
+          bodyColor: '#fbff2d',
           padding: 10,
           callbacks: {
             label: function(context) {
@@ -524,13 +527,13 @@ function initChart() {
       },
       scales: {
         x: {
-          grid: { color: '#1a243d' },
-          ticks: { color: '#64748b', maxRotation: 0, font: { size: 10 } }
+          grid: { color: '#1f232e' },
+          ticks: { color: '#8d94a3', maxRotation: 0, font: { size: 10 } }
         },
         y: {
-          grid: { color: '#1a243d' },
+          grid: { color: '#1f232e' },
           ticks: {
-            color: '#64748b',
+            color: '#8d94a3',
             font: { size: 10 },
             callback: function(val) {
               return '₹' + parseFloat(val).toFixed(2);
@@ -901,7 +904,7 @@ function renderAlertsList(alerts) {
   countBadge.textContent = `${alerts.length} Dispatched`;
   tbody.innerHTML = alerts.map(a => {
     const channels = (a.channels_sent || []).map(c => `
-      <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono text-[10px] uppercase">${c}</span>
+      <span class="px-1.5 py-0.5 rounded bg-[#fbff2d]/15 text-[#fbff2d] border border-[#fbff2d]/30 font-mono text-[10px] uppercase">${c}</span>
     `).join(' ');
 
     const diffBadge = a.diff_30m_pct >= 0
@@ -1165,7 +1168,12 @@ async function loadConfig() {
   document.getElementById('cfgCooldown').value = clientSettings.cooldown_minutes;
   document.getElementById('cfgTargetInr').value = clientSettings.target_sell_price_inr || '';
   document.getElementById('cfgTargetUsd').value = clientSettings.target_sell_price_usd || '';
-  document.getElementById('calcHoldingsInput').value = clientSettings.user_holdings_bdx || 10000;
+  const cfgQty = clientSettings.user_holdings_bdx || 10000;
+  document.getElementById('calcHoldingsInput').value = cfgQty;
+  const swapSellInit = document.getElementById('swapSellInput');
+  if (swapSellInit) swapSellInit.value = cfgQty;
+  const nexusCalcInit = document.getElementById('nexusCalcHoldingsInput');
+  if (nexusCalcInit) nexusCalcInit.value = cfgQty;
   const cfgNexusPrem = document.getElementById('cfgNexusPremiumInr');
   if (cfgNexusPrem) cfgNexusPrem.value = nexusSellingPremiumInr;
 
@@ -1374,8 +1382,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = document.getElementById(b.id);
         if (btn) {
           btn.className = b.hours === hours
-            ? 'px-2 py-1 rounded bg-blue-600 text-white font-medium'
-            : 'px-2 py-1 rounded text-slate-400 hover:text-white font-medium';
+            ? 'px-2.5 py-1 rounded bg-[#fbff2d] text-[#0c0d10] font-bold'
+            : 'px-2.5 py-1 rounded text-[#989fab] hover:text-white';
         }
       });
       renderChartData();
@@ -1760,6 +1768,11 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCardOpenNexusMenu.addEventListener('click', () => switchMainView('nexus'));
   }
 
+  const btnHeroOpenNexus = document.getElementById('btnHeroOpenNexus');
+  if (btnHeroOpenNexus) {
+    btnHeroOpenNexus.addEventListener('click', () => switchMainView('nexus'));
+  }
+
   const btnBackToDashboard = document.getElementById('btnBackToDashboard');
   if (btnBackToDashboard) {
     btnBackToDashboard.addEventListener('click', () => switchMainView('dashboard'));
@@ -1767,28 +1780,105 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const navTabDashboard = document.getElementById('navTabDashboard');
   if (navTabDashboard) {
-    navTabDashboard.addEventListener('click', () => switchMainView('dashboard'));
+    navTabDashboard.addEventListener('click', () => {
+      switchMainView('dashboard');
+      const lTab = document.getElementById('navTabTargetLadder');
+      if (lTab) {
+        lTab.classList.remove('active');
+        lTab.setAttribute('aria-selected', 'false');
+      }
+      navTabDashboard.setAttribute('aria-selected', 'true');
+    });
   }
 
   const navTabNexusMenu = document.getElementById('navTabNexusMenu');
   if (navTabNexusMenu) {
-    navTabNexusMenu.addEventListener('click', () => switchMainView('nexus'));
+    navTabNexusMenu.addEventListener('click', () => {
+      switchMainView('nexus');
+      const lTab = document.getElementById('navTabTargetLadder');
+      if (lTab) {
+        lTab.classList.remove('active');
+        lTab.setAttribute('aria-selected', 'false');
+      }
+      navTabNexusMenu.setAttribute('aria-selected', 'true');
+    });
   }
 
   const navTabLadder = document.getElementById('navTabTargetLadder');
   if (navTabLadder) {
     navTabLadder.addEventListener('click', () => {
       switchMainView('dashboard');
-      const ladderElem = document.getElementById('calcHoldingsInput');
+      if (navTabDashboard) {
+        navTabDashboard.classList.remove('active');
+        navTabDashboard.setAttribute('aria-selected', 'false');
+      }
+      navTabLadder.classList.add('active');
+      navTabLadder.setAttribute('aria-selected', 'true');
+      const ladderElem = document.getElementById('targetLadderSection') || document.getElementById('calcHoldingsInput');
       if (ladderElem) ladderElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }
 
-  // Nexus Calculator Input Handler
+  // SwapSpace Hero Rate Mode Toggle (Floating +45p vs Fixed Peak Target)
+  window.sentrixSwapMode = window.sentrixSwapMode || 'floating';
+  const btnModeFloating = document.getElementById('btnModeFloating');
+  const btnModeFixed = document.getElementById('btnModeFixed');
+  const applySwapModeButtons = () => {
+    if (!btnModeFloating || !btnModeFixed) return;
+    if (window.sentrixSwapMode === 'floating') {
+      btnModeFloating.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#fbff2d] text-[#0c0d10] transition';
+      btnModeFixed.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#989fab] hover:text-white transition';
+    } else {
+      btnModeFixed.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#fbff2d] text-[#0c0d10] transition';
+      btnModeFloating.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#989fab] hover:text-white transition';
+    }
+    syncSwapSpaceHero();
+  };
+  if (btnModeFloating) {
+    btnModeFloating.addEventListener('click', () => {
+      window.sentrixSwapMode = 'floating';
+      applySwapModeButtons();
+    });
+  }
+  if (btnModeFixed) {
+    btnModeFixed.addEventListener('click', () => {
+      window.sentrixSwapMode = 'fixed';
+      applySwapModeButtons();
+    });
+  }
+
+  // SwapSpace Dual-Leg Converter Two-Way Synchronization
+  const swapSellInput = document.getElementById('swapSellInput');
   const nexusCalcInput = document.getElementById('nexusCalcHoldingsInput');
+
+  const propagateHoldings = (rawVal, sourceEl) => {
+    const qty = Math.max(1, parseFloat(rawVal) || 10000);
+    if (typeof clientSettings !== 'undefined') {
+      clientSettings.user_holdings_bdx = qty;
+    }
+    syncSwapSpaceHero(sourceEl);
+    updateCalculator();
+    calculateNexusReturns();
+  };
+
+  if (swapSellInput) {
+    swapSellInput.addEventListener('input', () => propagateHoldings(swapSellInput.value, swapSellInput));
+  }
+  document.querySelectorAll('.btn-swap-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.btn-swap-preset').forEach(b => {
+        b.className = 'btn-swap-preset px-2 py-0.5 rounded bg-[#0c0d10] hover:bg-[#222632] border border-white/10 text-[10px] font-mono text-[#d3d7e0] transition';
+      });
+      btn.className = 'btn-swap-preset px-2 py-0.5 rounded bg-[#0c0d10] hover:bg-[#222632] border border-[#fbff2d]/40 text-[10px] font-mono text-[#fbff2d] transition';
+      if (swapSellInput) swapSellInput.value = btn.dataset.swapAmount;
+      propagateHoldings(btn.dataset.swapAmount, swapSellInput);
+    });
+  });
+
+  // Nexus Calculator Input Handler
   if (nexusCalcInput) {
     nexusCalcInput.addEventListener('input', () => {
-      calculateNexusReturns();
+      propagateHoldings(nexusCalcInput.value, nexusCalcInput);
     });
   }
 
@@ -1796,12 +1886,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.btn-calc-preset').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.btn-calc-preset').forEach(b => {
-        b.className = 'btn-calc-preset px-2.5 py-1 rounded bg-[#1e293b] hover:bg-indigo-600/30 text-xs font-mono text-slate-300';
+        b.className = 'btn-calc-preset px-2.5 py-1 rounded bg-[#0c0d10] hover:bg-[#1e222c] border border-white/10 text-xs font-mono text-[#d3d7e0]';
       });
-      btn.className = 'btn-calc-preset px-2.5 py-1 rounded bg-indigo-600/30 border border-indigo-500/40 text-xs font-mono text-indigo-200 font-bold';
+      btn.className = 'btn-calc-preset px-2.5 py-1 rounded bg-[#fbff2d]/15 border border-[#fbff2d]/40 text-xs font-mono text-[#fbff2d] font-bold';
       if (nexusCalcInput) {
         nexusCalcInput.value = btn.dataset.amount;
-        calculateNexusReturns();
+        propagateHoldings(btn.dataset.amount, nexusCalcInput);
       }
     });
   });
@@ -1837,6 +1927,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isNaN(val) && val >= 0) {
           nexusSellingPremiumInr = val;
           updateNexusMenuUI();
+          syncSwapSpaceHero();
           showToast(`✅ Nexus premium updated to ₹${val.toFixed(2)} (+${(val*100).toFixed(0)} paise)`, 'success');
           if (!isStaticHosted && adminToken) {
             try {
@@ -1855,3 +1946,70 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+// Sync SwapSpace Dual-Leg Converter & Ranked Exchange Offers
+function syncSwapSpaceHero(sourceEl) {
+  if (!latestAnalysis) return;
+  const swapSellEl = document.getElementById('swapSellInput');
+  const calcEl = document.getElementById('calcHoldingsInput');
+  const nexusCalcEl = document.getElementById('nexusCalcHoldingsInput');
+
+  let rawHoldings;
+  if (sourceEl && sourceEl.value) {
+    rawHoldings = parseFloat(sourceEl.value);
+  } else if (calcEl && document.activeElement === calcEl) {
+    rawHoldings = parseFloat(calcEl.value);
+  } else if (nexusCalcEl && document.activeElement === nexusCalcEl) {
+    rawHoldings = parseFloat(nexusCalcEl.value);
+  } else if (swapSellEl && swapSellEl.value) {
+    rawHoldings = parseFloat(swapSellEl.value);
+  } else if (calcEl && calcEl.value) {
+    rawHoldings = parseFloat(calcEl.value);
+  } else if (typeof clientSettings !== 'undefined' && clientSettings.user_holdings_bdx) {
+    rawHoldings = parseFloat(clientSettings.user_holdings_bdx);
+  }
+  const holdings = Math.max(1, rawHoldings || 10000);
+
+  [swapSellEl, calcEl, nexusCalcEl].forEach(el => {
+    if (el && el !== sourceEl && document.activeElement !== el && parseFloat(el.value) !== holdings) {
+      el.value = holdings;
+    }
+  });
+
+  const heroQtyEl = document.getElementById('heroHoldingsAmount');
+  if (heroQtyEl) {
+    heroQtyEl.textContent = `${holdings.toLocaleString('en-IN')} BDX`;
+  }
+
+  const curInr = parseFloat(latestAnalysis.current_price_inr) || 0;
+  const prem = typeof nexusSellingPremiumInr === 'number' ? nexusSellingPremiumInr : 0.45;
+  const targetPeakInr = (typeof clientSettings !== 'undefined' && clientSettings.target_high_price_inr)
+    ? parseFloat(clientSettings.target_high_price_inr)
+    : 7.50;
+
+  const isFixed = window.sentrixSwapMode === 'fixed';
+  const effectivePerBdx = isFixed ? targetPeakInr : (curInr + prem);
+
+  const hintEl = document.getElementById('swapRateTypeHint');
+  if (hintEl) {
+    hintEl.textContent = isFixed
+      ? `1 BDX = Peak Target ₹${targetPeakInr.toFixed(2)}`
+      : `1 BDX = Actual + ₹${prem.toFixed(2)}`;
+  }
+
+  const receiveEl = document.getElementById('swapReceiveInr');
+  if (receiveEl) {
+    receiveEl.textContent = `₹${Math.round(effectivePerBdx * holdings).toLocaleString('en-IN')}`;
+  }
+
+  const globalInrEl = document.getElementById('offerGlobalInr');
+  if (globalInrEl) {
+    globalInrEl.textContent = `₹${formatPrice(curInr, 2)}`;
+  }
+
+  const indiaRate = parseFloat(latestAnalysis.indian_exchange_inr) || curInr;
+  const indInrEl = document.getElementById('offerIndiaInr');
+  const indPayoutEl = document.getElementById('offerIndiaPayoutInr');
+  if (indInrEl) indInrEl.textContent = `₹${formatPrice(indiaRate, 2)}`;
+  if (indPayoutEl) indPayoutEl.textContent = `₹${Math.round(indiaRate * holdings).toLocaleString('en-IN')}`;
+}

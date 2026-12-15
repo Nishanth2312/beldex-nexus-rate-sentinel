@@ -1,16 +1,31 @@
-/* Beldex Nexus Rate Sentinel Stylesheet */
+/* SENTRIX — SwapSpace-Inspired Dark Noir & Electric Gold Design System */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap');
+
 :root {
-  --bg-main: #0b0f19;
-  --bg-card: #131b2e;
-  --bg-card-sub: #1a243d;
-  --border-color: #233154;
+  color-scheme: dark;
+  --bg-main: #0c0d10;
+  --bg-elevated: #14161c;
+  --bg-card: #16181f;
+  --bg-card-sub: #1e212a;
+  --bg-input: #111318;
+  --border-color: #2a2e39;
+  --border-strong: #3a4050;
+
+  /* SwapSpace High-Contrast Brand Accents */
+  --brand-yellow: #fbff2d;
+  --brand-yellow-hover: #e8ec15;
+  --brand-yellow-ink: #0c0d10;
+  --brand-coral: #e35760;
   --accent-green: #10b981;
-  --accent-green-glow: rgba(16, 185, 129, 0.25);
+  --accent-green-glow: rgba(16, 185, 129, 0.22);
   --accent-red: #f43f5e;
-  --accent-red-glow: rgba(244, 63, 94, 0.25);
+  --accent-red-glow: rgba(244, 63, 94, 0.22);
   --accent-blue: #3b82f6;
-  --accent-amber: #f59e0b;
+  --accent-amber: #fbff2d;
+  --accent-purple: #a682b4;
+
   --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
   --text-dim: #64748b;
 }
@@ -22,12 +37,20 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg-main);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(251, 255, 45, 0.08), transparent 70%),
+    radial-gradient(circle at 85% 20%, rgba(227, 87, 96, 0.06), transparent 45%);
   color: var(--text-main);
-  min-height: 100vh;
+  min-block-size: 100dvh;
   line-height: 1.5;
   overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Animations */
@@ -37,92 +60,154 @@ body {
   100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
-@keyframes pulse-red {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .beacon-live, .animate-pulse, .fa-spin {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .beacon-live {
-  width: 10px;
-  height: 10px;
+  inline-size: 9px;
+  block-size: 9px;
   border-radius: 50%;
   background-color: var(--accent-green);
   animation: pulse-green 2s infinite;
   display: inline-block;
+  flex-shrink: 0;
 }
 
+/* SwapSpace-Style Surfaces & Cards */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card:hover {
-  border-color: rgba(59, 130, 246, 0.4);
+  border-color: var(--border-strong);
 }
 
 .card-hero {
-  background: linear-gradient(145deg, #131b2e 0%, #17233f 100%);
-  border: 1px solid #2a3c66;
+  background: linear-gradient(160deg, #16181f 0%, #1c1f29 100%);
+  border: 1px solid #323746;
 }
 
+.swap-widget-shell {
+  background: #14161c;
+  border: 1px solid #2c313d;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.swap-leg-box {
+  background: #1c1f27;
+  border: 1px solid #2e3340;
+  border-radius: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.15s ease;
+}
+
+.swap-leg-box:focus-within {
+  border-color: var(--brand-yellow);
+}
+
+.swap-offer-card {
+  background: #171921;
+  border: 1px solid #2b303d;
+  border-radius: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.swap-offer-card:hover {
+  border-color: #464d61;
+  background: #1c1f29;
+}
+
+.swap-offer-card.offer-best {
+  background: linear-gradient(135deg, rgba(251, 255, 45, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+  border: 1.5px solid rgba(251, 255, 45, 0.55);
+}
+
+/* Badges */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 3px 10px;
   border-radius: 9999px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+}
+
+.badge-yellow {
+  background: rgba(251, 255, 45, 0.16);
+  color: #fbff2d;
+  border: 1px solid rgba(251, 255, 45, 0.4);
 }
 
 .badge-green {
   background: rgba(16, 185, 129, 0.15);
   color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
 .badge-red {
-  background: rgba(244, 63, 94, 0.15);
+  background: rgba(227, 87, 96, 0.18);
   color: #fb7185;
-  border: 1px solid rgba(244, 63, 94, 0.3);
+  border: 1px solid rgba(227, 87, 96, 0.4);
 }
 
 .badge-blue {
   background: rgba(59, 130, 246, 0.15);
   color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
 .badge-amber {
-  background: rgba(245, 158, 11, 0.15);
+  background: rgba(245, 158, 11, 0.16);
   color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
-/* Big rate text */
+/* Rate Status Highlights */
 .rate-surge-positive {
   color: var(--accent-green);
-  text-shadow: 0 0 20px var(--accent-green-glow);
+  text-shadow: 0 0 18px var(--accent-green-glow);
 }
 
 .rate-surge-negative {
   color: var(--accent-red);
-  text-shadow: 0 0 20px var(--accent-red-glow);
+  text-shadow: 0 0 18px var(--accent-red-glow);
+}
+
+/* Navigation active tab underline (WCAG 1.4.1 shape + color) */
+.nav-tab {
+  position: relative;
+}
+
+.nav-tab.active::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 0;
+  border-block-end: 2.5px solid var(--brand-yellow);
+  border-radius: 2px;
 }
 
 /* Modals */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
+  background: rgba(6, 7, 10, 0.82);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -130,6 +215,7 @@ body {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
+  overscroll-behavior: contain;
 }
 
 .modal-overlay.active {
@@ -139,13 +225,14 @@ body {
 
 .modal-container {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  width: 95%;
-  max-width: 650px;
-  max-height: 90vh;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  inline-size: 95%;
+  max-inline-size: 650px;
+  max-block-size: 90dvh;
   overflow-y: auto;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  overscroll-behavior: contain;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.78);
 }
 
 /* Buttons */
@@ -154,78 +241,121 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-weight: 700;
   font-size: 0.875rem;
   cursor: pointer;
-  border: none;
-  transition: all 0.15s ease;
+  border: 1px solid transparent;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--brand-yellow);
+  outline-offset: 2px;
+}
+
+.btn-swap-yellow {
+  background: var(--brand-yellow);
+  color: var(--brand-yellow-ink);
+  font-weight: 800;
+}
+.btn-swap-yellow:hover {
+  background: var(--brand-yellow-hover);
+  transform: translateY(-1px);
 }
 
 .btn-primary {
-  background: var(--accent-blue);
-  color: white;
+  background: var(--brand-yellow);
+  color: var(--brand-yellow-ink);
+  font-weight: 800;
 }
 .btn-primary:hover {
-  background: #2563eb;
+  background: var(--brand-yellow-hover);
 }
 
 .btn-success {
   background: var(--accent-green);
-  color: #064e3b;
+  color: #042f24;
+  font-weight: 800;
 }
 .btn-success:hover {
   background: #059669;
-  color: white;
+  color: #ffffff;
 }
 
 .btn-secondary {
   background: var(--bg-card-sub);
   color: var(--text-main);
-  border: 1px solid var(--border-color);
+  border-color: var(--border-color);
 }
 .btn-secondary:hover {
-  background: #223052;
-  border-color: #3b82f6;
+  background: #252934;
+  border-color: var(--border-strong);
 }
 
 .btn-danger {
-  background: var(--accent-red);
-  color: white;
+  background: var(--brand-coral);
+  color: #ffffff;
 }
 .btn-danger:hover {
-  background: #e11d48;
+  background: #cf444d;
 }
 
 /* Inputs */
 .input-field {
-  width: 100%;
-  background: #0d1322;
+  inline-size: 100%;
+  background: var(--bg-input);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--text-main);
-  padding: 8px 12px;
+  padding: 9px 12px;
   font-size: 0.875rem;
   outline: none;
+  accent-color: var(--brand-yellow);
 }
 .input-field:focus {
-  border-color: var(--accent-blue);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  border-color: var(--brand-yellow);
+  box-shadow: 0 0 0 2px rgba(251, 255, 45, 0.18);
+}
+
+/* Responsive Data Table */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: 420px;
+  container-type: inline-size;
+  scrollbar-gutter: stable;
+}
+
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  background: #16181f;
+  z-index: 1;
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  inline-size: 6px;
+  block-size: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0f19;
+  background: var(--bg-main);
 }
 ::-webkit-scrollbar-thumb {
-  background: #233154;
+  background: #2c313d;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b82f6;
+  background: #4b5265;
+}
+
+@media (forced-colors: active) {
+  .card, .swap-widget-shell, .swap-leg-box, .swap-offer-card, .btn {
+    border: 1px solid ButtonText;
+  }
+  .nav-tab.active::after {
+    border-block-end-color: Highlight;
+  }
 }

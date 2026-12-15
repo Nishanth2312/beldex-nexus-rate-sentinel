@@ -1,1150 +1,948 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SENTRIX | Security • Precision • Intelligence | Beldex Rate & Selling Engine</title>
-  
-  <!-- Tailwind CSS & Font -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENTRIX | Security • Precision • Intelligence — Beldex Rate Aggregator</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261215" />
 </head>
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen">
+<body class="bg-[#0c0d10] text-[#f5f6fa] font-sans antialiased selection:bg-[#fbff2d]/30 selection:text-[#fbff2d]">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="border-b border-[#233154] bg-[#111728]/90 backdrop-blur sticky top-0 z-40 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-      
-      <!-- Brand & Status -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 flex-shrink-0">
-          <i class="fa-solid fa-shield-halved text-white text-lg"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="font-black text-xl text-white tracking-wider"><span class="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">SENTRIX</span></h1>
-            <span class="beacon-live"></span>
-            <span id="wsStatusBadge" class="badge badge-green text-[10px]">LIVE FEED (INR)</span>
-            <span id="updateCadenceBadge" class="badge bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-[10px] font-mono flex items-center gap-1 shadow-sm" title="Rates auto-refresh once every 10 minutes">
-              <i class="fa-solid fa-clock text-indigo-400"></i>
-              <span>10m Update: <strong id="countdownTimer" class="text-white font-mono">10:00</strong></span>
-            </span>
+  <!-- SwapSpace-Style Ambient Background Glow -->
+  <div id="ambientGlow" class="fixed top-0 left-1/2 -translate-x-1/2 w-[960px] h-[380px] bg-[#fbff2d]/5 rounded-full blur-[130px] pointer-events-none transition-colors duration-700 -z-10"></div>
+
+  <!-- Sticky Navigation Header (Clean Single Logo — Zero Duplicates) -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0c0d10]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Row: Brand & Action Controls -->
+      <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Single Geometric Brand Mark -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#fbff2d] flex items-center justify-center text-[#0c0d10] shadow-[0_0_20px_rgba(251,255,45,0.22)] shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7.5 3.2v5.4c0 4.9-3.2 8.9-7.5 10.4C7.7 20.5 4.5 16.5 4.5 11.6V6.2L12 3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2l1.8 1.8 3.6-3.8" />
+            </svg>
           </div>
-          <p class="text-xs text-slate-400"><strong class="text-indigo-300">Security • Precision • Intelligence</strong> — Autonomous Beldex Rate & Nexus Selling System</p>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-lg font-extrabold tracking-tight text-white">SENTRIX</span>
+              <span id="wsStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> CONNECTING
+              </span>
+              <span id="updateCadenceBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#181b23] text-[#a7adb9] border border-white/10">
+                10M: <strong id="countdownTimer" class="text-[#fbff2d]">10:00</strong>
+              </span>
+            </div>
+            <p class="text-[11px] text-[#8d94a3] hidden sm:block">Security &bull; Precision &bull; Intelligence &mdash; Beldex INR SwapSpace Aggregator</p>
+          </div>
         </div>
-      </div>
 
-      <!-- Action Center Buttons -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <!-- Live Audio Toggle -->
-        <button id="btnAudioToggle" class="btn btn-secondary text-xs px-3 py-2" title="Toggle audio chime on price spike">
-          <i id="audioIcon" class="fa-solid fa-volume-high text-emerald-400"></i>
-          <span id="audioText">Sound Alert On</span>
-        </button>
-
-        <!-- Force Scan -->
-        <button id="btnScanNow" class="btn btn-secondary text-xs px-3 py-2">
-          <i id="scanIcon" class="fa-solid fa-rotate text-blue-400"></i>
-          <span>Scan Now</span>
-        </button>
-
-        <!-- Simulate Spike (Admin Restricted) -->
-        <button id="btnOpenSimulate" class="btn btn-secondary text-xs px-3 py-2 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 flex items-center gap-1.5">
-          <i class="fa-solid fa-bolt-lightning"></i>
-          <span>Simulate Surge</span>
-          <span class="badge badge-amber text-[9px] py-0 px-1 ml-0.5">Admin</span>
-        </button>
-
-        <!-- Nexus Bookmarklet Helper -->
-        <button id="btnOpenNexusModal" class="btn btn-secondary text-xs px-3 py-2 border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10">
-          <i class="fa-solid fa-link"></i>
-          <span>Nexus Sync</span>
-        </button>
-
-        <!-- Admin Login / Status Trigger -->
-        <div id="adminAuthArea" class="flex items-center gap-1">
-          <button id="btnAdminLoginToggle" class="btn btn-secondary text-xs px-3 py-2 border-amber-500/40 text-amber-300 hover:bg-amber-500/10 flex items-center gap-1.5">
-            <i id="adminLockIcon" class="fa-solid fa-lock text-amber-400"></i>
-            <span id="adminBtnText">Admin Login</span>
+        <!-- Compact Header Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnAudioToggle" class="px-3 py-1.5 rounded-lg bg-[#16181f] hover:bg-[#1e222c] border border-white/10 text-xs font-medium flex items-center gap-1.5 transition text-[#d3d7e0]" title="Toggle Surge Audio">
+            <span id="audioIcon">🔊</span>
+            <span id="audioText" class="hidden md:inline">Sound On</span>
           </button>
-        </div>
 
-        <!-- Settings Modal Trigger (Admin Protected) -->
-        <button id="btnOpenSettings" class="btn btn-primary text-xs px-4 py-2 flex items-center gap-1.5">
-          <i class="fa-solid fa-sliders"></i>
-          <span>Alerts & Config</span>
-          <span class="badge badge-amber text-[9px] py-0 px-1 ml-0.5 bg-amber-500/30 text-amber-200">Admin</span>
-        </button>
+          <button id="btnScanNow" class="px-3 py-1.5 rounded-lg bg-[#16181f] hover:bg-[#1e222c] border border-white/10 text-xs font-medium flex items-center gap-1.5 transition text-[#d3d7e0]">
+            <svg id="scanIcon" class="w-3.5 h-3.5 text-[#fbff2d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+
+          <button id="btnOpenSimulate" class="px-3 py-1.5 rounded-lg bg-[#16181f] hover:bg-[#e35760]/15 border border-[#e35760]/30 text-xs font-medium text-[#f29aa0] flex items-center gap-1.5 transition">
+            <span>Simulate</span>
+            <span class="text-[9px] font-mono bg-[#e35760]/15 px-1.5 py-0.5 rounded uppercase">Admin</span>
+          </button>
+
+          <button id="btnOpenNexusModal" class="px-3 py-1.5 rounded-lg bg-[#16181f] hover:bg-[#fbff2d]/10 border border-[#fbff2d]/30 text-xs font-medium text-[#fbff2d] flex items-center gap-1.5 transition">
+            <span>Nexus Sync</span>
+          </button>
+
+          <div id="adminAuthArea" class="flex items-center gap-2">
+            <button id="btnAdminLoginToggle" class="px-3 py-1.5 rounded-lg bg-[#16181f] hover:bg-[#1e222c] border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+              <span id="adminLockIcon">🔒</span>
+              <span id="adminBtnText">Admin</span>
+            </button>
+
+            <button id="btnOpenSettings" class="px-3.5 py-1.5 rounded-lg bg-[#fbff2d] hover:bg-[#e8ec19] text-[#0c0d10] text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+              <span>Alerts &amp; Config</span>
+            </button>
+          </div>
+        </div>
       </div>
 
+      <!-- Bottom Row: SwapSpace Underline Tab Bar -->
+      <div class="flex items-center justify-between gap-4 border-t border-white/5 pt-1">
+        <nav class="flex items-center gap-1 sm:gap-4" role="tablist" aria-label="Sentrix Primary Views">
+          <button id="navTabDashboard" role="tab" aria-selected="true" class="nav-tab active px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2">
+            <span>Rate Aggregator</span>
+          </button>
+          <button id="navTabNexusMenu" role="tab" aria-selected="false" class="nav-tab px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2">
+            <span>Nexus.vin Portal</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#fbff2d]/15 text-[#fbff2d] border border-[#fbff2d]/30 text-[10px] font-mono font-bold">+₹0.45</span>
+          </button>
+          <button id="navTabTargetLadder" role="tab" aria-selected="false" class="nav-tab px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2">
+            <span>Selling Ladder</span>
+          </button>
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-2 text-[11px] font-mono text-[#8d94a3]">
+          <span class="px-2 py-0.5 rounded bg-[#16181f] border border-white/10 text-[#fbff2d]">FORMULA: SELL = ACTUAL + ₹0.45</span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-    <!-- ADMIN BANNER (Shown when logged in) -->
-    <div id="adminActiveBanner" class="hidden p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 flex items-center justify-between gap-3 text-xs shadow-lg">
-      <div class="flex items-center gap-2 text-amber-300">
-        <i class="fa-solid fa-shield-check text-amber-400 text-base"></i>
-        <span><strong>Admin Session Active:</strong> You have full administrative privileges to edit notification keys, update thresholds, run channel tests, and simulate rate spikes.</span>
+  <!-- Admin Status Banner (Hidden unless authenticated) -->
+  <div id="adminActiveBanner" class="hidden bg-amber-500/10 border-b border-amber-500/25 py-2 px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-amber-300">
+      <div class="flex items-center gap-2">
+        <span class="font-bold">ADMIN SESSION ACTIVE:</span>
+        <span>Full SMTP, SMS, Telegram, Discord, ₹7.50+ Peak Target &amp; Nexus +45p configuration unlocked.</span>
       </div>
-      <button id="btnQuickLogout" class="btn btn-danger text-[11px] py-1 px-3">
-        <i class="fa-solid fa-right-from-bracket"></i>
-        <span>Logout Admin</span>
-      </button>
+      <button id="btnQuickLogout" class="underline hover:text-amber-100 font-semibold">Lock Admin</button>
     </div>
+  </div>
 
-    <!-- APPLICATION NAVIGATION MENU TABS -->
-    <nav class="flex items-center justify-between gap-2 p-1.5 bg-[#111a33]/90 rounded-2xl border border-[#233154] backdrop-blur-md overflow-x-auto text-xs shadow-md">
-      <div class="flex items-center gap-1.5 flex-nowrap">
-        <button id="navTabDashboard" class="nav-tab active px-4 py-2 rounded-xl font-bold transition-all bg-blue-600/30 text-blue-300 border border-blue-500/40 flex items-center gap-2 whitespace-nowrap shadow-sm">
-          <i class="fa-solid fa-chart-line"></i>
-          <span>Live Market Dashboard</span>
-        </button>
-        <button id="navTabNexusMenu" class="nav-tab px-4 py-2 rounded-xl font-bold transition-all text-indigo-300 hover:bg-indigo-600/20 border border-transparent hover:border-indigo-500/30 flex items-center gap-2 whitespace-nowrap">
-          <i class="fa-solid fa-gem text-indigo-400"></i>
-          <span>Nexus.vin Menu</span>
-          <span class="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 text-[10px] font-mono border border-indigo-400/40 font-semibold">Selling = Actual + 45p</span>
-        </button>
-        <button id="navTabTargetLadder" class="nav-tab px-3.5 py-2 rounded-xl font-semibold text-slate-300 hover:bg-slate-800/50 transition-all flex items-center gap-1.5 whitespace-nowrap">
-          <i class="fa-solid fa-stairs text-amber-400"></i>
-          <span>Selling Ladder</span>
-        </button>
-      </div>
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-      <div class="hidden md:flex items-center gap-2 pr-2 text-slate-400 text-xs">
-        <span class="text-slate-400">Formula Rule:</span>
-        <span class="font-mono text-emerald-400 font-bold bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-500/30 flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-calculator text-emerald-400"></i>
-          <span>Nexus Price = Actual Beldex Rate + ₹0.45 (45 Paise)</span>
-        </span>
-      </div>
-    </nav>
-
-    <!-- ======================================================== -->
-    <!-- VIEW 1: LIVE MARKET DASHBOARD -->
-    <!-- ======================================================== -->
+    <!-- ============================================================ -->
+    <!-- VIEW 1: SWAPSPACE-STYLE DASHBOARD AGGREGATOR                 -->
+    <!-- ============================================================ -->
     <div id="sectionDashboard" class="space-y-6">
 
-    <!-- TOP HERO: 30-MINUTE RATE DIFFERENCE & SELLING SIGNAL -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Centered SwapSpace Hero Pitch -->
+      <section class="text-center max-w-4xl mx-auto pt-2 pb-1 space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16181f] border border-white/10 text-[11px] font-mono text-[#d3d7e0]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#fbff2d]"></span>
+          <span>REAL-TIME INR AGGREGATOR &bull; 30-MINUTE SURGE ENGINE</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+          Aggregate Beldex Rates. <span class="text-[#fbff2d]">Lock Peak INR Value.</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-[#989fab]">
+          Compare live KuCoin, CoinGecko &amp; Indian Exchange INR prices alongside Nexus.vin (+₹0.45 formula) updated every 10 minutes.
+        </p>
+      </section>
 
-      <!-- HERO PRIMARY CARD: 30m DIFFERENCE & ACTION SIGNAL -->
-      <div class="lg:col-span-2 card card-hero relative overflow-hidden border-2 border-[#2b3d68]">
-        <!-- Background Ambient Glow -->
-        <div id="ambientGlow" class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+      <!-- Dual-Column SwapSpace Conversion Hero & Partner Offers Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#233154] pb-4 mb-4">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded bg-blue-500/20 text-blue-400 font-mono font-bold text-xs uppercase tracking-wider">
-              30-Minute Window Analysis (INR)
-            </span>
-            <span id="diffStatusTag" class="badge badge-green text-xs">MONITORING ACTIVE</span>
+        <!-- LEFT 6 COLS: SwapSpace Exchange / Sell Calculator Card -->
+        <div class="lg:col-span-6 swap-widget-shell p-5 sm:p-6 space-y-4">
+          <!-- Mode Tabs + Update Stamp -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="inline-flex items-center p-1 rounded-xl bg-[#0c0d10] border border-white/10">
+              <button type="button" id="btnModeFloating" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#fbff2d] text-[#0c0d10] transition">
+                Floating Rate (+45p)
+              </button>
+              <button type="button" id="btnModeFixed" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#989fab] hover:text-white transition">
+                Target ₹7.50+
+              </button>
+            </div>
+            <div class="text-[11px] font-mono text-[#8d94a3]">
+              Updated: <span id="lastTickTime" class="text-white font-semibold">--</span>
+            </div>
           </div>
-          <div class="text-xs text-slate-400">
-            Updated: <span id="lastTickTime" class="font-mono text-slate-300">Just now</span>
+
+          <!-- LEG 1: You Sell (BDX) -->
+          <div class="swap-leg-box p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs text-[#989fab]">
+              <span class="font-medium">You Sell</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-swap-amount="1000" class="btn-swap-preset px-2 py-0.5 rounded bg-[#0c0d10] hover:bg-[#222632] border border-white/10 text-[10px] font-mono text-[#d3d7e0] transition">1K</button>
+                <button type="button" data-swap-amount="10000" class="btn-swap-preset px-2 py-0.5 rounded bg-[#0c0d10] hover:bg-[#222632] border border-[#fbff2d]/40 text-[10px] font-mono text-[#fbff2d] transition">10K</button>
+                <button type="button" data-swap-amount="50000" class="btn-swap-preset px-2 py-0.5 rounded bg-[#0c0d10] hover:bg-[#222632] border border-white/10 text-[10px] font-mono text-[#d3d7e0] transition">50K</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <input id="swapSellInput" type="number" min="1" step="100" value="10000" aria-label="BDX amount to sell"
+                     class="w-full bg-transparent text-2xl sm:text-3xl font-extrabold font-mono text-white outline-none tabular-nums" />
+              <div class="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0c0d10] border border-white/10">
+                <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-black">B</span>
+                <span class="text-sm font-bold text-white">BDX</span>
+              </div>
+            </div>
+            <div class="text-[11px] font-mono text-[#8d94a3] flex items-center justify-between pt-1 border-t border-white/5">
+              <span>Live Spot Rate: <strong id="heroCurInr" class="text-white">₹--</strong> <span id="heroCurUsd" class="text-[#788091]">($--)</span></span>
+              <span id="liveFxRateDisplay" class="text-[#788091]">FX: ₹--/$</span>
+            </div>
           </div>
+
+          <!-- Center Connector Divider -->
+          <div class="relative flex items-center justify-center -my-1 z-10">
+            <div class="px-3 py-1 rounded-full bg-[#16181f] border border-white/15 text-[11px] font-mono text-[#fbff2d] shadow-md flex items-center gap-2">
+              <span id="swapRateTypeHint">1 BDX = Actual + ₹0.45</span>
+              <span class="text-white/25">|</span>
+              <span class="inline-flex items-center gap-1">
+                30m Delta:
+                <strong id="diff30mInr" class="text-emerald-400">+₹0.00</strong>
+                <span id="diff30mPercent" class="text-emerald-400">(+0.00%)</span>
+                <span id="diff30mIndicator"></span>
+              </span>
+            </div>
+          </div>
+
+          <!-- LEG 2: You Receive (INR via Nexus Best Offer) -->
+          <div class="swap-leg-box p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs text-[#989fab]">
+              <span class="font-medium">You Receive (Nexus Best Offer)</span>
+              <span class="text-[11px] font-mono text-emerald-400 font-semibold">+₹0.45/BDX Edge Applied</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <div id="swapReceiveInr" class="text-2xl sm:text-3xl font-black font-mono text-[#fbff2d] tabular-nums truncate">
+                ₹--
+              </div>
+              <div class="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0c0d10] border border-white/10">
+                <span class="w-5 h-5 rounded-full bg-[#fbff2d]/20 text-[#fbff2d] flex items-center justify-center text-[11px] font-black">₹</span>
+                <span class="text-sm font-bold text-white">INR</span>
+              </div>
+            </div>
+            <div class="text-[11px] font-mono text-[#8d94a3] flex items-center justify-between pt-1 border-t border-white/5">
+              <span>30m Ago Ref: <strong id="heroPastInr" class="text-[#d3d7e0]">₹--</strong> <span id="heroPastUsd" class="text-[#788091]">($--)</span></span>
+              <span id="marketBasisLabel" class="text-[#788091]">KuCoin / CoinGecko / CoinDCX</span>
+            </div>
+          </div>
+
+          <!-- Primary SwapSpace Yellow Action CTA -->
+          <button id="btnHeroOpenNexus" type="button" class="btn-swap-yellow w-full py-3.5 px-5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>View Nexus.vin Selling Portal (+₹0.45)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-          
-          <!-- Large 30m Diff Metric in INR -->
-          <div>
-            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">30-Minute Rate Difference (INR)</div>
-            <div class="flex items-baseline gap-2 my-1 flex-wrap">
-              <span id="diff30mInr" class="text-3xl md:text-5xl font-black font-mono text-emerald-400">
-                +₹0.00
-              </span>
-              <span id="diff30mPercent" class="text-2xl md:text-3xl font-black font-mono rate-surge-positive">
-                (+0.00%)
-              </span>
-              <span id="diff30mIndicator" class="text-xl font-bold text-emerald-400">
-                <i class="fa-solid fa-arrow-trend-up"></i>
-              </span>
-            </div>
-            <div class="text-xs font-medium text-slate-400 flex items-center gap-2">
-              <span>USD Equiv: <span id="diff30mUsd" class="font-mono text-slate-300">$0.0000</span></span>
-            </div>
-
-            <!-- Selling Signal Banner -->
-            <div id="signalBanner" class="mt-4 p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30 flex items-center gap-3">
-              <div id="signalIconBox" class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-lg flex-shrink-0">
-                <i class="fa-solid fa-bullhorn"></i>
-              </div>
-              <div>
-                <div id="signalTitle" class="text-xs font-bold text-emerald-400 uppercase tracking-wide">Monitoring 30m Difference</div>
-                <div id="signalDesc" class="text-xs text-slate-300">Surge threshold set to <span id="thresholdDisplay" class="font-bold">3.0%</span> in INR. Automatic alerts trigger on high price demand.</div>
-              </div>
-            </div>
+        <!-- RIGHT 6 COLS: SwapSpace Ranked Partner & Offer Comparison Stack -->
+        <div class="lg:col-span-6 space-y-3">
+          <!-- Offer Stack Header -->
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#a7adb9]">
+              Ranked Offers for <span id="heroHoldingsAmount" class="text-white font-mono">10,000 BDX</span>
+            </h2>
+            <span id="diffStatusTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              MONITORING
+            </span>
           </div>
 
-          <!-- Price Now vs Price 30m Ago Breakdown (INR FIRST) -->
-          <div class="bg-[#0f172a]/80 p-4 rounded-xl border border-[#233154] space-y-3">
-            <div class="flex justify-between items-center text-xs text-slate-400 border-b border-[#1e293b] pb-2">
-              <span>Metric</span>
-              <span>Rate (INR ₹ / USD $)</span>
-            </div>
-
-            <!-- Current Rate -->
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
-                <span class="text-xs text-slate-300 font-semibold">Current BDX Rate</span>
-              </div>
-              <div class="text-right font-mono">
-                <div id="heroCurInr" class="text-2xl font-black text-emerald-400">₹--</div>
-                <div id="heroCurUsd" class="text-xs text-slate-400">($-- USD)</div>
-              </div>
-            </div>
-
-            <!-- Live FX & Exchange Basis -->
-            <div class="flex justify-between items-center text-[11px] bg-[#131b2e]/70 px-2.5 py-1.5 rounded border border-[#1e293b]">
-              <span class="text-slate-400">Market Source: <strong id="marketBasisLabel" class="text-blue-300">KuCoin / CoinGecko</strong></span>
-              <span id="liveFxRateDisplay" class="font-mono text-slate-300">FX: ₹--/$</span>
-            </div>
-
-            <!-- 30m Ago Rate -->
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <div class="w-2 h-2 rounded-full bg-slate-500"></div>
-                <span class="text-xs text-slate-300 font-semibold">Rate 30 Mins Ago</span>
-              </div>
-              <div class="text-right font-mono">
-                <div id="heroPastInr" class="text-base font-bold text-slate-200">₹--</div>
-                <div id="heroPastUsd" class="text-xs text-slate-500">($-- USD)</div>
-              </div>
-            </div>
-
-            <div class="flex justify-between items-center pt-2 border-t border-[#1e293b]">
-              <span class="text-xs text-slate-400">Your Coin Portfolio:</span>
-              <span id="heroHoldingsAmount" class="text-xs font-mono font-bold text-blue-400">10,000 BDX</span>
-            </div>
-
-            <!-- Sell Value in INR -->
-            <div class="flex justify-between items-center bg-[#131b2e] p-2.5 rounded border border-[#1e293b]">
+          <!-- OFFER #1: NEXUS.VIN BEST RATE (Highlighted in Electric Gold) -->
+          <div class="swap-offer-card offer-best p-4 sm:p-5 space-y-3">
+            <div class="flex items-start justify-between gap-3">
               <div>
-                <div class="text-[11px] text-slate-400 uppercase">Estimated Sell Value (INR)</div>
-                <div id="heroPortGain" class="text-xs text-emerald-400 font-mono font-bold">+₹0 in 30m</div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-[#fbff2d] text-[#0c0d10] text-[10px] font-black uppercase tracking-wide">Nexus Portal</span>
+                  <span class="text-sm font-bold text-white">Nexus.vin Selling Price</span>
+                  <span class="text-[10px] font-mono text-[#fbff2d] bg-[#fbff2d]/10 border border-[#fbff2d]/25 px-1.5 py-0.5 rounded">+45P ABOVE SPOT</span>
+                </div>
+                <p class="text-[11px] text-[#989fab] mt-1 font-mono">
+                  Per BDX: <strong id="nexusInrDisplay" class="text-emerald-400">₹--</strong> <span id="nexusRateDisplay" class="text-[#788091]">($--)</span>
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <div id="nexusCardPayoutInr" class="text-lg sm:text-xl font-black font-mono text-[#fbff2d] tabular-nums">₹--</div>
+                <div id="nexusCardBonusInr" class="text-[11px] font-mono text-emerald-400 font-semibold">+₹-- bonus</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-[11px] font-mono">
+              <div>
+                <span class="text-[#788091] block">Actual Spot</span>
+                <span id="nexusCardActualInr" class="text-white font-semibold">₹--</span>
+              </div>
+              <div>
+                <span class="text-[#788091] block">Edge Over Spot</span>
+                <span id="nexusArbitrageDisplay" class="text-emerald-400 font-semibold">+0.00%</span>
               </div>
               <div class="text-right">
-                <div id="heroPortInr" class="text-xl font-black text-white font-mono">₹--</div>
-                <div id="heroPortUsd" class="text-[11px] text-slate-400 font-mono">($-- USD)</div>
+                <span class="text-[#788091] block">Feed Mode</span>
+                <span id="nexusSyncMethod" class="text-[#d3d7e0] truncate block">Formula Active</span>
               </div>
             </div>
 
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- NEXUS.VIN INTEGRATION CARD -->
-      <div class="card flex flex-col justify-between border-2 border-indigo-500/40 relative overflow-hidden">
-        <div class="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-indigo-500/10 blur-2xl pointer-events-none"></div>
-        <div>
-          <div class="flex items-center justify-between border-b border-[#233154] pb-3 mb-3">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-gem text-indigo-400"></i>
-              <h2 class="font-bold text-sm text-white">Nexus.vin Selling Portal</h2>
-            </div>
-            <span class="badge bg-indigo-500/30 text-indigo-200 text-[10px] font-mono border border-indigo-400/40 font-bold">+45p Rule</span>
-          </div>
-
-          <div class="space-y-3">
-            <!-- Selling Price Formula Highlight -->
-            <div class="p-3 bg-[#0d1322] rounded-xl border border-indigo-500/40 shadow-inner">
-              <div class="text-[11px] font-semibold text-indigo-300 mb-1 flex items-center justify-between">
-                <span>NEXUS SELLING PRICE (INR):</span>
-                <span class="badge badge-green text-[9px] py-0 px-1">Actual + 45p</span>
-              </div>
-              <div class="flex items-baseline justify-between">
-                <div id="nexusInrDisplay" class="text-3xl font-mono font-black text-emerald-400">₹--</div>
-                <div id="nexusRateDisplay" class="text-xs font-mono text-indigo-200">($-- USD)</div>
-              </div>
-              <div class="text-[10px] text-slate-400 mt-1 flex items-center gap-1 font-mono">
-                <span>Rule: Beldex Rate + ₹0.45 (+45 paise)</span>
-              </div>
-            </div>
-
-            <!-- Breakdown -->
-            <div class="bg-[#0b101d] p-3 rounded-lg border border-[#233154] space-y-1.5 text-xs">
-              <div class="flex justify-between items-center">
-                <span class="text-slate-400">Actual Market Price:</span>
-                <span id="nexusCardActualInr" class="font-mono text-blue-400 font-bold">₹--</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-slate-400">Nexus Premium:</span>
-                <span class="font-mono text-amber-400 font-bold">+₹0.45 (+45.0p)</span>
-              </div>
-              <div class="flex justify-between items-center border-t border-[#1e293b] pt-1">
-                <span class="text-slate-400">10,000 BDX Payout:</span>
-                <span id="nexusCardPayoutInr" class="font-mono text-emerald-300 font-bold">₹--</span>
-              </div>
-              <div class="flex justify-between items-center text-[11px] text-emerald-400">
-                <span>Extra Profit on Nexus:</span>
-                <span id="nexusCardBonusInr" class="font-mono font-bold">+₹4,500.00</span>
-              </div>
-            </div>
-
-            <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-400">Market Spread:</span>
-              <span id="nexusArbitrageDisplay" class="font-mono font-bold text-emerald-400">+6.77%</span>
-            </div>
-
-            <div class="flex justify-between items-center text-xs">
-              <span class="text-slate-400">Status:</span>
-              <span id="nexusSyncMethod" class="font-mono text-slate-300">Selling Formula Active</span>
+            <div class="flex items-center gap-2 pt-1">
+              <button id="btnCardOpenNexusMenu" class="flex-1 py-2 px-3 rounded-lg bg-[#fbff2d] hover:bg-[#e8ec19] text-[#0c0d10] text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <span>Open Full Nexus Portal</span>
+              </button>
+              <button id="btnQuickNexusSync" class="py-2 px-3 rounded-lg bg-[#0c0d10] hover:bg-[#1f2430] border border-white/15 text-xs font-medium text-[#d3d7e0] transition flex items-center gap-1" title="Manual Rate Override / Bookmarklet">
+                <span>Sync Tool</span>
+              </button>
             </div>
           </div>
-        </div>
 
-        <div class="pt-4 border-t border-[#233154] flex gap-2">
-          <button id="btnCardOpenNexusMenu" class="btn btn-primary w-full text-xs py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 font-bold flex items-center justify-center gap-1.5 shadow-md shadow-indigo-950/60">
-            <i class="fa-solid fa-gem"></i>
-            <span>Open Nexus Menu</span>
-          </button>
-          <button id="btnQuickNexusSync" class="btn btn-secondary text-xs px-3" title="Sync Companion Bookmarklet">
-            <i class="fa-solid fa-link text-indigo-400"></i>
-          </button>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- MULTI-TIMEFRAME RATE DIFFERENCE MATRIX (ALL IN INR) -->
-    <section class="card">
-      <div class="flex items-center justify-between mb-4 border-b border-[#233154] pb-3">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-chart-line text-blue-400"></i>
-          <h2 class="font-bold text-sm text-white">Multi-Timeframe Rate Difference Matrix (INR ₹)</h2>
-        </div>
-        <span class="text-xs text-slate-400">Comparing current INR price against rolling intervals</span>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-        
-        <!-- 5m Diff -->
-        <div class="p-3 bg-[#0d1322] rounded-xl border border-[#233154] text-center">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">5-Min Diff</div>
-          <div id="matrix5mInr" class="text-lg font-bold font-mono my-1 text-slate-300">--</div>
-          <div id="matrix5mPct" class="text-xs font-mono text-slate-400">--</div>
-        </div>
-
-        <!-- 10m Diff (Primary Update Cadence) -->
-        <div class="p-3 bg-indigo-950/30 rounded-xl border-2 border-indigo-500/50 text-center shadow-lg shadow-indigo-500/10">
-          <div class="text-[11px] font-bold text-indigo-300 uppercase flex items-center justify-center gap-1">
-            <span>10-Min Diff</span>
-            <span class="badge bg-indigo-500/30 text-indigo-200 text-[9px] py-0 px-1 font-mono">10m Cycle</span>
-          </div>
-          <div id="matrix10mInr" class="text-lg font-black font-mono my-1 text-indigo-200">--</div>
-          <div id="matrix10mPct" class="text-xs font-mono text-indigo-300">--</div>
-        </div>
-
-        <!-- 15m Diff -->
-        <div class="p-3 bg-[#0d1322] rounded-xl border border-[#233154] text-center">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">15-Min Diff</div>
-          <div id="matrix15mInr" class="text-lg font-bold font-mono my-1 text-slate-300">--</div>
-          <div id="matrix15mPct" class="text-xs font-mono text-slate-400">--</div>
-        </div>
-
-        <!-- 30m Diff (Hero Target) -->
-        <div class="p-3 bg-blue-950/30 rounded-xl border-2 border-blue-500/40 text-center shadow-lg shadow-blue-500/10">
-          <div class="text-[11px] font-bold text-blue-400 uppercase tracking-wide">30-Min Diff (Target)</div>
-          <div id="matrix30mInr" class="text-2xl font-black font-mono my-1 text-emerald-400">--</div>
-          <div id="matrix30mPct" class="text-xs font-mono font-bold text-emerald-300">--</div>
-        </div>
-
-        <!-- 1h Diff -->
-        <div class="p-3 bg-[#0d1322] rounded-xl border border-[#233154] text-center">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">1-Hour Diff</div>
-          <div id="matrix1hInr" class="text-lg font-bold font-mono my-1 text-slate-300">--</div>
-          <div id="matrix1hPct" class="text-xs font-mono text-slate-400">--</div>
-        </div>
-
-        <!-- 24h Diff -->
-        <div class="p-3 bg-[#0d1322] rounded-xl border border-[#233154] text-center">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">24-Hour Diff</div>
-          <div id="matrix24hInr" class="text-lg font-bold font-mono my-1 text-slate-300">--</div>
-          <div id="matrix24hPct" class="text-xs font-mono text-slate-400">--</div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- CHART & SELLING CALCULATOR -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-      <!-- REAL-TIME PRICE CHART (INR PRIMARY) -->
-      <div class="lg:col-span-2 card">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#233154] pb-3 mb-4">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-chart-area text-emerald-400"></i>
-            <h2 class="font-bold text-sm text-white">Beldex Live Rate (INR ₹) & 30m Trend</h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <div class="flex rounded-lg bg-[#0d1322] p-1 border border-[#233154] text-xs">
-              <button id="chartTf1h" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">1H</button>
-              <button id="chartTf6h" class="px-2 py-1 rounded text-slate-400 hover:text-white font-medium">6H</button>
-              <button id="chartTf24h" class="px-2 py-1 rounded text-slate-400 hover:text-white font-medium">24H</button>
-            </div>
-            <button id="btnCurrencyToggle" class="btn btn-secondary text-xs px-2.5 py-1">
-              <span id="curToggleText">INR (₹)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Canvas -->
-        <div class="relative h-[280px] w-full">
-          <canvas id="priceChart"></canvas>
-        </div>
-      </div>
-
-      <!-- SELLING CALCULATOR & LADDER (INR PRIMARY) -->
-      <div class="card flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between border-b border-[#233154] pb-3 mb-3">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-calculator text-amber-400"></i>
-              <h2 class="font-bold text-sm text-white">Selling & Profit Calculator (INR)</h2>
-            </div>
-            <span class="badge badge-blue text-[10px]">Liquidate</span>
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Your Beldex Coin Holdings:</label>
-              <div class="relative">
-                <input id="calcHoldingsInput" type="number" step="100" class="input-field pr-16 font-mono font-bold" value="10000">
-                <span class="absolute right-3 top-2 text-xs font-bold text-slate-400">BDX</span>
-              </div>
-            </div>
-
-            <!-- Target Profit Ladder Table in INR -->
-            <div class="text-xs font-semibold text-slate-400 pt-1">Potential Sell Price Ladder (INR):</div>
-            <div class="space-y-1.5 font-mono text-xs">
-              
-              <div class="flex justify-between items-center p-2 rounded bg-[#0d1322] border border-[#233154]">
-                <span class="text-slate-400 font-sans">Current Price:</span>
-                <span id="ladderCur" class="font-bold text-white">₹0.00 → ₹0</span>
-              </div>
-
-              <div class="flex justify-between items-center p-2 rounded bg-emerald-950/20 border border-emerald-500/20">
-                <span class="text-emerald-400 font-sans font-semibold">+5% Surge Target:</span>
-                <span id="ladder5pct" class="font-bold text-emerald-400">₹0.00 → ₹0</span>
-              </div>
-
-              <div class="flex justify-between items-center p-2 rounded bg-emerald-950/30 border border-emerald-500/30">
-                <span class="text-emerald-300 font-sans font-semibold">+10% Surge Target:</span>
-                <span id="ladder10pct" class="font-bold text-emerald-300">₹0.00 → ₹0</span>
-              </div>
-
-              <div class="flex justify-between items-center p-2 rounded bg-emerald-950/40 border border-emerald-500/40">
-                <span class="text-emerald-200 font-sans font-semibold">+25% Peak Demand:</span>
-                <span id="ladder25pct" class="font-bold text-emerald-200">₹0.00 → ₹0</span>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-4 border-t border-[#233154]">
-          <a href="https://nexus.vin" target="_blank" class="btn btn-success w-full text-xs font-bold py-2.5">
-            <i class="fa-solid fa-arrow-up-right-dots"></i>
-            <span>Sell on Nexus.vin</span>
-          </a>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- NOTIFICATION CHANNELS & ALERT LOG -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-      <!-- CHANNELS STATUS & DIRECT TEST BUTTONS -->
-      <div class="card">
-        <div class="flex items-center justify-between border-b border-[#233154] pb-3 mb-4">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-bell text-amber-400"></i>
-            <h2 class="font-bold text-sm text-white">Alert Channels</h2>
-          </div>
-          <span class="badge badge-amber text-[9px]">Admin Action</span>
-        </div>
-
-        <div class="space-y-3">
-          
-          <!-- SMS Channel -->
-          <div class="p-3 bg-[#0d1322] rounded-xl border border-[#233154] flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
-                <i class="fa-solid fa-comment-sms"></i>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-white">SMS Alert (INR)</div>
-                <div id="smsStatusText" class="text-[11px] text-slate-400">Twilio / Fast2SMS</div>
-              </div>
-            </div>
-            <button onclick="testChannel('sms')" class="btn btn-secondary text-[11px] px-2.5 py-1">
-              Test SMS
-            </button>
-          </div>
-
-          <!-- Email Channel -->
-          <div class="p-3 bg-[#0d1322] rounded-xl border border-[#233154] flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
-                <i class="fa-solid fa-envelope"></i>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-white flex items-center gap-1.5">
-                  <span>Email (Google SMTP)</span>
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                </div>
-                <div id="emailStatusText" class="text-[11px] text-emerald-300 font-mono">nishanthvs23@gmail.com</div>
-              </div>
-            </div>
-            <button onclick="testChannel('email')" class="btn btn-secondary text-[11px] px-2.5 py-1 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20">
-              Test Email
-            </button>
-          </div>
-
-          <!-- Telegram Channel -->
-          <div class="p-3 bg-[#0d1322] rounded-xl border border-[#233154] flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-sky-500/20 flex items-center justify-center text-sky-400">
-                <i class="fa-brands fa-telegram"></i>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-white">Telegram Bot</div>
-                <div id="telegramStatusText" class="text-[11px] text-slate-400">Instant Push</div>
-              </div>
-            </div>
-            <button onclick="testChannel('telegram')" class="btn btn-secondary text-[11px] px-2.5 py-1">
-              Test Telegram
-            </button>
-          </div>
-
-          <!-- Discord Webhook -->
-          <div class="p-3 bg-[#0d1322] rounded-xl border border-[#233154] flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">
-                <i class="fa-brands fa-discord"></i>
-              </div>
-              <div>
-                <div class="text-xs font-bold text-white">Discord Webhook</div>
-                <div id="discordStatusText" class="text-[11px] text-slate-400">Channel Alerts</div>
-              </div>
-            </div>
-            <button onclick="testChannel('discord')" class="btn btn-secondary text-[11px] px-2.5 py-1">
-              Test Discord
-            </button>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- RECENT ALERTS SENT LOG (INR FIRST) -->
-      <div class="lg:col-span-2 card">
-        <div class="flex items-center justify-between border-b border-[#233154] pb-3 mb-4">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-clock-rotate-left text-blue-400"></i>
-            <h2 class="font-bold text-sm text-white">Recent Dispatched Alerts Log (INR)</h2>
-          </div>
-          <span id="alertsCountBadge" class="badge badge-blue text-[10px]">0 Alerts</span>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead>
-              <tr class="text-slate-400 border-b border-[#233154]">
-                <th class="pb-2 font-semibold">Time</th>
-                <th class="pb-2 font-semibold">Type</th>
-                <th class="pb-2 font-semibold">30m Diff (%)</th>
-                <th class="pb-2 font-semibold">Rate (INR ₹)</th>
-                <th class="pb-2 font-semibold">Channels</th>
-                <th class="pb-2 font-semibold">Status</th>
-              </tr>
-            </thead>
-            <tbody id="alertsTableBody" class="divide-y divide-[#1e293b]">
-              <tr>
-                <td colspan="6" class="py-6 text-center text-slate-500">
-                  No alerts triggered yet. Sentrix is monitoring 24/7 for 10m & 30m high demand price surges.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </section>
-    </div> <!-- /#sectionDashboard -->
-
-    <!-- ======================================================== -->
-    <!-- VIEW 2: DEDICATED NEXUS.VIN SELLING MENU & PRICING PORTAL -->
-    <!-- ======================================================== -->
-    <div id="sectionNexusMenu" class="hidden space-y-6">
-      
-      <!-- Nexus Hero Banner -->
-      <div class="card card-hero relative overflow-hidden border-2 border-indigo-500/50 p-6 shadow-xl">
-        <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#233154] pb-4 mb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/30 to-purple-500/30 border border-indigo-500/50 flex items-center justify-center text-indigo-300 text-xl shadow-inner">
-              <i class="fa-solid fa-gem"></i>
-            </div>
+          <!-- OFFER #2: INDIAN EXCHANGE DIRECT (CoinDCX / KoinBX) -->
+          <div class="swap-offer-card p-4 flex items-center justify-between gap-4">
             <div>
               <div class="flex items-center gap-2">
-                <h2 class="font-black text-xl text-white tracking-tight">NEXUS.VIN SELLING PORTAL</h2>
-                <span class="badge bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-mono font-bold">+45 PAISE PREMIUM</span>
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="text-sm font-bold text-white">Indian Exchange Direct</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#989fab]">CoinDCX / KoinBX</span>
               </div>
-              <p class="text-xs text-slate-400">Dedicated Pricing Calculation & Coin Liquidation Center</p>
+              <p class="text-[11px] font-mono text-[#8d94a3] mt-1">
+                Market Rate: <strong id="offerIndiaInr" class="text-[#d3d7e0]">₹--</strong> / BDX
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="offerIndiaPayoutInr" class="text-base sm:text-lg font-bold font-mono text-white tabular-nums">₹--</div>
+              <div class="text-[10px] font-mono text-[#788091]">Spot INR Liquidity</div>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="btnBackToDashboard" class="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5">
-              <i class="fa-solid fa-arrow-left"></i>
-              <span>Back to Dashboard</span>
-            </button>
-            <span id="nexusLiveStatusBadge" class="badge badge-green text-xs font-mono">FORMULA ACTIVE</span>
-          </div>
-        </div>
 
-        <!-- Formula Rule Callout -->
-        <div class="p-4 rounded-xl bg-gradient-to-r from-indigo-950/70 via-purple-950/50 to-[#0f172a] border border-indigo-500/40 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-indigo-500/30 flex items-center justify-center text-indigo-300 text-xl flex-shrink-0">
-              <i class="fa-solid fa-scale-balanced"></i>
-            </div>
+          <!-- OFFER #3: GLOBAL SPOT AGGREGATE (KuCoin / CoinGecko) -->
+          <div class="swap-offer-card p-4 flex items-center justify-between gap-4">
             <div>
-              <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider">MANDATORY SELLING PRICING RULE</div>
-              <div class="text-base md:text-lg font-black text-white font-mono flex items-center gap-2 flex-wrap mt-0.5">
-                <span class="text-emerald-400">Selling Price</span>
-                <span class="text-slate-400">=</span>
-                <span class="text-blue-400">Actual Beldex Price</span>
-                <span class="text-slate-400">+</span>
-                <span class="text-amber-400">0.45 Paise (+₹0.45 INR)</span>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span class="text-sm font-bold text-white">Global Spot Market</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#989fab]">KuCoin / CoinGecko</span>
+              </div>
+              <p class="text-[11px] font-mono text-[#8d94a3] mt-1">
+                Global Spot: <strong id="offerGlobalInr" class="text-[#d3d7e0]">₹--</strong> &bull; 30m Gain: <span id="heroPortGain" class="text-emerald-400 font-semibold">+₹0</span> <span id="diff30mUsd" class="text-[#788091]">($0)</span>
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="heroPortInr" class="text-base sm:text-lg font-bold font-mono text-white tabular-nums">₹--</div>
+              <div id="heroPortUsd" class="text-[11px] font-mono text-[#788091]">$-- USD</div>
+            </div>
+          </div>
+
+          <!-- Compact Surge Signal Banner -->
+          <div id="signalBanner" class="p-3.5 rounded-xl bg-[#15171c] border border-emerald-500/25 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="signalIconBox" class="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div id="signalTitle" class="text-xs font-bold text-emerald-300 truncate">MONITORING 30M DIFFERENCE</div>
+                <div id="signalDesc" class="text-[11px] text-[#989fab] truncate">
+                  Threshold set to <span id="thresholdDisplay" class="font-mono font-semibold text-white">3.0%</span> in INR. Automated emails trigger on demand spikes.
+                </div>
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <a href="https://nexus.vin" target="_blank" class="btn btn-success text-xs font-bold px-4 py-2 flex items-center gap-2 shadow-lg shadow-emerald-900/30">
-              <i class="fa-solid fa-arrow-up-right-dots"></i>
-              <span>Sell on Nexus.vin</span>
-            </a>
-            <button id="btnCopyNexusPrice" class="btn btn-secondary text-xs px-3 py-2 flex items-center gap-1.5 border-indigo-500/40 text-indigo-300">
-              <i class="fa-solid fa-copy"></i>
-              <span>Copy Selling Rate</span>
-            </button>
-          </div>
+        </div>
+      </section>
+
+      <!-- Multi-Timeframe Rate Difference Strip (SwapSpace Matte Cards) -->
+      <section class="swap-card p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#fbff2d]"></span>
+            <span>Multi-Timeframe Rate Difference Matrix (INR ₹)</span>
+          </h2>
+          <span class="text-xs text-[#8d94a3]">Live rolling INR spot delta across 6 intervals</span>
         </div>
 
-        <!-- Price Breakdown Cards Matrix -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          
-          <!-- 1. Actual Market Price -->
-          <div class="p-4 rounded-xl bg-[#0f172a] border border-[#233154]">
-            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
-              <span>Actual Beldex Price</span>
-              <span class="text-blue-400 font-mono text-[10px]">Gate.io / KuCoin</span>
-            </div>
-            <div id="nexusMenuActualInr" class="text-2xl md:text-3xl font-black font-mono text-blue-400">₹6.65</div>
-            <div id="nexusMenuActualUsd" class="text-xs font-mono text-slate-400 mt-1">($0.0708 USD)</div>
-            <div class="text-[10px] text-slate-500 mt-2">Live spot market composite</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="p-3 rounded-xl bg-[#0c0d10] border border-white/10 text-center">
+            <div class="text-[10px] font-mono text-[#8d94a3] uppercase mb-1">5-Min Diff</div>
+            <div id="matrix5mInr" class="text-sm font-bold font-mono text-white">--</div>
+            <div id="matrix5mPct" class="text-[11px] font-mono text-[#788091]">--%</div>
           </div>
-
-          <!-- 2. Nexus Premium Offset -->
-          <div class="p-4 rounded-xl bg-[#0f172a] border border-[#233154]">
-            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
-              <span>Nexus Premium</span>
-              <span class="badge bg-amber-500/20 text-amber-300 text-[10px] font-mono">+45 Paise</span>
+          <div class="p-3 rounded-xl bg-[#0c0d10] border border-[#fbff2d]/35 text-center">
+            <div class="text-[10px] font-mono text-[#fbff2d] uppercase mb-1 flex items-center justify-center gap-1">
+              <span>10-Min</span>
+              <span class="px-1 py-0.2 rounded bg-[#fbff2d]/15 text-[9px]">CYCLE</span>
             </div>
-            <div id="nexusMenuPremiumInr" class="text-2xl md:text-3xl font-black font-mono text-amber-400">+₹0.45</div>
-            <div id="nexusMenuPremiumPaise" class="text-xs font-mono text-amber-300/80 mt-1">45.0 Paise per coin</div>
-            <div class="text-[10px] text-slate-500 mt-2">Added directly to every BDX sold</div>
+            <div id="matrix10mInr" class="text-sm font-bold font-mono text-white">--</div>
+            <div id="matrix10mPct" class="text-[11px] font-mono text-[#788091]">--%</div>
           </div>
-
-          <!-- 3. Nexus Selling Price -->
-          <div class="p-4 rounded-xl bg-gradient-to-br from-indigo-950/80 to-[#0f172a] border-2 border-indigo-500/60 shadow-lg shadow-indigo-950/50">
-            <div class="text-[11px] font-semibold text-indigo-300 uppercase tracking-wider mb-1 flex items-center justify-between">
-              <span class="font-bold">Nexus Selling Price</span>
-              <span class="badge badge-green text-[10px]">ACTIVE</span>
-            </div>
-            <div id="nexusMenuSellingInr" class="text-2xl md:text-3xl font-black font-mono text-emerald-400">₹7.10</div>
-            <div id="nexusMenuSellingUsd" class="text-xs font-mono text-indigo-200 mt-1">($0.0757 USD)</div>
-            <div id="nexusMenuArbitragePct" class="text-[11px] font-bold text-emerald-400 mt-2 flex items-center gap-1">
-              <i class="fa-solid fa-arrow-trend-up"></i>
-              <span>+6.77% above spot market</span>
-            </div>
+          <div class="p-3 rounded-xl bg-[#0c0d10] border border-white/10 text-center">
+            <div class="text-[10px] font-mono text-[#8d94a3] uppercase mb-1">15-Min Diff</div>
+            <div id="matrix15mInr" class="text-sm font-bold font-mono text-white">--</div>
+            <div id="matrix15mPct" class="text-[11px] font-mono text-[#788091]">--%</div>
           </div>
-
-          <!-- 4. 30m Momentum & Signal -->
-          <div class="p-4 rounded-xl bg-[#0f172a] border border-[#233154]">
-            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
-              <span>Nexus 30m Signal</span>
-            </div>
-            <div id="nexusMenuSignalTitle" class="text-base font-black text-emerald-400">RECOMMENDED SELL</div>
-            <div id="nexusMenu30mDiff" class="text-xs font-mono text-slate-300 mt-1">30m Trend: +0.03% (+₹0.00)</div>
-            <div class="text-[10px] text-emerald-400/80 mt-2">Premium gives immediate profit advantage</div>
+          <div class="p-3 rounded-xl bg-[#0c0d10] border border-emerald-500/35 text-center">
+            <div class="text-[10px] font-mono text-emerald-400 uppercase mb-1">30-Min (Target)</div>
+            <div id="matrix30mInr" class="text-sm font-bold font-mono text-white">--</div>
+            <div id="matrix30mPct" class="text-[11px] font-mono text-[#788091]">--%</div>
           </div>
-
+          <div class="p-3 rounded-xl bg-[#0c0d10] border border-white/10 text-center">
+            <div class="text-[10px] font-mono text-[#8d94a3] uppercase mb-1">1-Hour Diff</div>
+            <div id="matrix1hInr" class="text-sm font-bold font-mono text-white">--</div>
+            <div id="matrix1hPct" class="text-[11px] font-mono text-[#788091]">--%</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0c0d10] border border-white/10 text-center">
+            <div class="text-[10px] font-mono text-[#8d94a3] uppercase mb-1">24-Hour Diff</div>
+            <div id="matrix24hInr" class="text-sm font-bold font-mono text-white">--</div>
+            <div id="matrix24hPct" class="text-[11px] font-mono text-[#788091]">--%</div>
+          </div>
         </div>
+      </section>
 
-        <!-- Interactive Coin Selling & Profit Calculator -->
-        <div class="p-5 rounded-xl bg-[#0b101d] border border-indigo-500/30 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e293b] pb-3">
+      <!-- Chart Trajectory & Selling Ladder Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Chart Panel -->
+        <div class="lg:col-span-2 swap-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white">Beldex Live INR Price Trajectory</h2>
+              <p class="text-xs text-[#8d94a3]">30-minute reference window &amp; 10-minute sampled ticks</p>
+            </div>
             <div class="flex items-center gap-2">
-              <i class="fa-solid fa-calculator text-indigo-400"></i>
-              <h3 class="font-bold text-sm text-white">Nexus Coin Selling & Payout Calculator</h3>
+              <div class="flex items-center gap-1 bg-[#0c0d10] p-1 rounded-lg border border-white/10 text-xs font-mono">
+                <button id="chartTf1h" class="px-2.5 py-1 rounded bg-[#fbff2d] text-[#0c0d10] font-bold">1H</button>
+                <button id="chartTf6h" class="px-2.5 py-1 rounded text-[#989fab] hover:text-white">6H</button>
+                <button id="chartTf24h" class="px-2.5 py-1 rounded text-[#989fab] hover:text-white">24H</button>
+              </div>
+              <button id="btnCurrencyToggle" class="px-2.5 py-1 rounded-lg bg-[#0c0d10] hover:bg-[#1e222c] border border-white/10 text-xs font-mono text-[#fbff2d] font-bold">
+                <span id="curToggleText">INR ₹</span>
+              </button>
             </div>
-            <div class="text-xs text-slate-400">Calculate exact INR returns with +45 paise formula</div>
           </div>
 
-          <!-- Holdings input and presets -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="relative h-64 w-full">
+            <canvas id="priceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Selling Strategy Ladder Card -->
+        <div id="targetLadderSection" class="swap-card p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#e35760]"></span>
+              <span>Selling Strategy Ladder (INR)</span>
+            </h2>
+
             <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1.5">Number of Beldex (BDX) Coins to Sell:</label>
-              <div class="relative">
-                <input id="nexusCalcHoldingsInput" type="number" step="100" value="10000" class="input-field font-mono text-lg font-bold pl-3 pr-16">
-                <span class="absolute right-3 top-3 text-xs font-bold text-slate-400 font-mono">BDX</span>
-              </div>
-              <!-- Presets -->
-              <div class="flex items-center gap-1.5 mt-2 flex-wrap">
-                <span class="text-[11px] text-slate-500 mr-1">Quick Presets:</span>
-                <button type="button" class="btn-calc-preset px-2.5 py-1 rounded bg-[#1e293b] hover:bg-indigo-600/30 text-xs font-mono text-slate-300" data-amount="1000">1,000</button>
-                <button type="button" class="btn-calc-preset px-2.5 py-1 rounded bg-[#1e293b] hover:bg-indigo-600/30 text-xs font-mono text-slate-300" data-amount="5000">5,000</button>
-                <button type="button" class="btn-calc-preset px-2.5 py-1 rounded bg-indigo-600/30 border border-indigo-500/40 text-xs font-mono text-indigo-200 font-bold" data-amount="10000">10,000</button>
-                <button type="button" class="btn-calc-preset px-2.5 py-1 rounded bg-[#1e293b] hover:bg-indigo-600/30 text-xs font-mono text-slate-300" data-amount="25000">25,000</button>
-                <button type="button" class="btn-calc-preset px-2.5 py-1 rounded bg-[#1e293b] hover:bg-indigo-600/30 text-xs font-mono text-slate-300" data-amount="50000">50,000</button>
-                <button type="button" class="btn-calc-preset px-2.5 py-1 rounded bg-[#1e293b] hover:bg-indigo-600/30 text-xs font-mono text-slate-300" data-amount="100000">100,000</button>
-              </div>
+              <label for="calcHoldingsInput" class="block text-xs text-[#989fab] mb-1.5">Your BDX Quantity</label>
+              <input id="calcHoldingsInput" type="number" value="10000" min="1" step="100"
+                     class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none font-mono text-sm text-white" />
             </div>
 
-            <!-- Returns Comparison -->
-            <div class="bg-[#11192e] p-4 rounded-xl border border-[#233154] space-y-2.5">
-              <div class="flex justify-between items-center text-xs">
-                <span class="text-slate-400">Regular Exchange Value (No Premium):</span>
-                <span id="nexusCalcRegularPayout" class="font-mono text-slate-300 font-semibold">₹66,500.00</span>
+            <div class="space-y-2 text-xs font-mono">
+              <div class="flex justify-between items-center p-2.5 rounded-lg bg-[#0c0d10] border border-white/10">
+                <span class="text-[#989fab]">Current INR Payout:</span>
+                <span id="ladderCur" class="text-white font-bold">₹--</span>
               </div>
-              <div class="flex justify-between items-center text-sm border-t border-[#1e293b] pt-2">
-                <span class="text-indigo-300 font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-gem text-indigo-400"></i>
-                  <span>Nexus Selling Total Payout:</span>
-                </span>
-                <span id="nexusCalcTotalPayout" class="font-mono text-lg font-black text-emerald-400">₹71,000.00</span>
+              <div class="flex justify-between items-center p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25">
+                <span class="text-emerald-300">+5% Surge Payout:</span>
+                <span id="ladder5pct" class="text-emerald-300 font-bold">₹--</span>
               </div>
-              <div class="flex justify-between items-center text-xs bg-emerald-950/40 p-2.5 rounded-lg border border-emerald-500/30">
-                <span class="text-emerald-300 font-semibold flex items-center gap-1">
-                  <i class="fa-solid fa-gift"></i>
-                  <span>Extra Net Bonus via Nexus (+45p):</span>
-                </span>
-                <span id="nexusCalcExtraProfit" class="font-mono text-sm font-black text-emerald-300">+₹4,500.00</span>
+              <div class="flex justify-between items-center p-2.5 rounded-lg bg-[#fbff2d]/10 border border-[#fbff2d]/30">
+                <span class="text-[#fbff2d]">+10% Demand Payout:</span>
+                <span id="ladder10pct" class="text-[#fbff2d] font-bold">₹--</span>
               </div>
+              <div class="flex justify-between items-center p-2.5 rounded-lg bg-[#e35760]/10 border border-[#e35760]/30">
+                <span class="text-[#f29aa0]">+25% Peak Target:</span>
+                <span id="ladder25pct" class="text-[#f29aa0] font-bold">₹--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-[#8d94a3] border-t border-white/10 pt-3">
+            Note: Admin controls SMTP email, 30-min notification cooldown &amp; ₹7.50+ peak templates under <strong class="text-white">Alerts &amp; Config</strong>.
+          </div>
+        </div>
+      </section>
+
+      <!-- Notification Channels + Accessible Alert Dispatch Log -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Dispatch Channels Summary -->
+        <div class="swap-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-bold text-white">Alert Channels</h2>
+            <span class="text-[10px] font-mono bg-[#fbff2d]/15 text-[#fbff2d] px-2 py-0.5 rounded border border-[#fbff2d]/30">ADMIN CONTROLLED</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#0c0d10] border border-white/10">
+              <div>
+                <div class="font-semibold text-white">Email (Google SMTP)</div>
+                <div id="emailStatusText" class="text-[11px] text-[#8d94a3]">Loading config...</div>
+              </div>
+              <span class="text-xs font-mono text-emerald-400">30M CD</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#0c0d10] border border-white/10">
+              <div>
+                <div class="font-semibold text-white">SMS (Twilio / Custom)</div>
+                <div id="smsStatusText" class="text-[11px] text-[#8d94a3]">Loading config...</div>
+              </div>
+              <span class="text-[11px] font-mono text-[#788091]">SMS</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#0c0d10] border border-white/10">
+              <div>
+                <div class="font-semibold text-white">Telegram Bot</div>
+                <div id="telegramStatusText" class="text-[11px] text-[#8d94a3]">Loading config...</div>
+              </div>
+              <span class="text-[11px] font-mono text-[#788091]">TG</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#0c0d10] border border-white/10">
+              <div>
+                <div class="font-semibold text-white">Discord Webhook</div>
+                <div id="discordStatusText" class="text-[11px] text-[#8d94a3]">Loading config...</div>
+              </div>
+              <span class="text-[11px] font-mono text-[#788091]">HOOK</span>
             </div>
           </div>
         </div>
 
-        <!-- Companion Sync & Admin Config Drawer -->
-        <div class="mt-4 pt-4 border-t border-[#233154] flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-2">
-            <button id="btnOpenNexusBookmarkletFromMenu" class="btn btn-secondary text-xs px-3 py-2 border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/10 flex items-center gap-1.5">
-              <i class="fa-solid fa-bookmark text-indigo-400"></i>
-              <span>1-Click Bookmarklet Sync</span>
-            </button>
-            <a href="https://nexus.vin" target="_blank" class="btn btn-secondary text-xs px-3 py-2 text-slate-300 flex items-center gap-1.5">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              <span>Open nexus.vin</span>
-            </a>
+        <!-- Alerts Log Table (Accessible Sticky Header Wrapper) -->
+        <div class="lg:col-span-2 swap-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white">Dispatched High-Demand Alerts Log</h2>
+              <p class="text-xs text-[#8d94a3]">Recorded surge &amp; ₹7.50+ peak price notifications</p>
+            </div>
+            <span id="alertsCountBadge" class="text-xs font-mono px-2.5 py-1 rounded bg-[#0c0d10] border border-white/10 text-[#989fab]">0 alerts</span>
           </div>
 
-          <!-- Admin Offset Setting Indicator -->
-          <div class="flex items-center gap-2">
-            <span class="text-slate-400">Configured Premium:</span>
-            <span id="adminPremiumDisplay" class="font-mono text-amber-300 font-bold bg-[#1e293b] px-2 py-1 rounded">0.45 INR (45 paise)</span>
-            <button id="btnAdminEditNexusPremium" class="btn btn-secondary text-[11px] py-1 px-2.5 text-amber-400 border-amber-500/30 flex items-center gap-1">
-              <i class="fa-solid fa-lock text-[10px]"></i>
-              <span>Edit (Admin)</span>
-            </button>
+          <div class="table-wrapper max-h-64 rounded-xl border border-white/10 bg-[#0c0d10]" tabindex="0" role="region" aria-label="Dispatched Alerts History">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr>
+                  <th class="py-2.5 px-3 font-medium">Timestamp</th>
+                  <th class="py-2.5 px-3 font-medium">Type</th>
+                  <th class="py-2.5 px-3 font-medium">INR / Diff</th>
+                  <th class="py-2.5 px-3 font-medium">Message</th>
+                  <th class="py-2.5 px-3 font-medium text-right">Delivered Via</th>
+                </tr>
+              </thead>
+              <tbody id="alertsTableBody" class="divide-y divide-white/5 font-mono">
+                <tr>
+                  <td colspan="5" class="py-8 text-center text-[#788091]">No surges recorded yet. Monitoring every 10 minutes in INR.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
+      </section>
 
+      <!-- SwapSpace-Style 3-Step Horizontal Workflow Guide -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="swap-card p-5 space-y-2">
+          <div class="w-7 h-7 rounded-lg bg-[#fbff2d]/15 text-[#fbff2d] font-mono font-bold text-xs flex items-center justify-center border border-[#fbff2d]/30">01</div>
+          <h3 class="text-sm font-bold text-white">Live 10-Minute Aggregation</h3>
+          <p class="text-xs text-[#989fab] leading-relaxed">
+            Sentrix polls KuCoin, CoinGecko, and Indian INR markets on a 10-minute cycle to match true market liquidity without stale rates.
+          </p>
+        </div>
+        <div class="swap-card p-5 space-y-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono font-bold text-xs flex items-center justify-center border border-emerald-500/30">02</div>
+          <h3 class="text-sm font-bold text-white">Nexus.vin +45 Paise Edge</h3>
+          <p class="text-xs text-[#989fab] leading-relaxed">
+            Instantly computes your Nexus selling rate (<span class="font-mono text-white">Actual + ₹0.45</span>) and total payout upside vs standard spot markets.
+          </p>
+        </div>
+        <div class="swap-card p-5 space-y-2">
+          <div class="w-7 h-7 rounded-lg bg-[#e35760]/15 text-[#f29aa0] font-mono font-bold text-xs flex items-center justify-center border border-[#e35760]/30">03</div>
+          <h3 class="text-sm font-bold text-white">Peak Demand ₹7.50+ Alerts</h3>
+          <p class="text-xs text-[#989fab] leading-relaxed">
+            Delivers single compact HTML digest emails (30m cooldown) with an urgent <span class="font-mono text-white">PEAK ₹7.50+</span> sell alert banner when crossed.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 2: DEDICATED NEXUS.VIN SELLING PORTAL (SWAPSPACE SKIN)  -->
+    <!-- ============================================================ -->
+    <div id="sectionNexusMenu" class="hidden space-y-6">
+      <!-- Top Back Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <button id="btnBackToDashboard" class="px-3.5 py-2 rounded-lg bg-[#15171c] hover:bg-[#1e222c] border border-white/15 text-xs font-semibold text-white flex items-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Back to Aggregator</span>
+        </button>
+
+        <div class="flex items-center gap-2 text-xs font-mono">
+          <span class="px-2.5 py-1 rounded-lg bg-[#fbff2d]/15 text-[#fbff2d] border border-[#fbff2d]/30 font-bold">FORMULA RULE ACTIVE</span>
+          <span id="nexusLiveStatusBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">LIVE FORMULA SYNC</span>
+        </div>
       </div>
 
-    </div> <!-- /#sectionNexusMenu -->
+      <!-- Nexus Portal Formula Hero Card -->
+      <section class="swap-widget-shell p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono bg-[#fbff2d] text-[#0c0d10] font-black tracking-wide uppercase">
+              Nexus.vin Dedicated Portal &bull; +₹0.45 Formula
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-black text-white">Nexus.vin Selling Price Calculator</h1>
+            <p class="text-sm text-[#989fab]">
+              Execution Formula: <strong class="text-white">Nexus Selling Price = Actual Beldex Price + ₹0.45 (45 Paise)</strong>
+            </p>
+          </div>
+          <button id="btnCopyNexusPrice" class="btn-swap-yellow px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2">
+            <span>Copy Nexus Rate</span>
+          </button>
+        </div>
+
+        <!-- 4-Card Formula Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
+          <div class="swap-leg-box p-4 flex flex-col justify-between">
+            <div class="text-[11px] font-mono text-[#8d94a3] uppercase">1. Actual Beldex Price</div>
+            <div id="nexusMenuActualInr" class="text-2xl font-bold font-mono text-white my-2">₹--</div>
+            <div id="nexusMenuActualUsd" class="text-xs font-mono text-[#788091]">$-- USD</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#fbff2d]/10 border border-[#fbff2d]/35 flex flex-col justify-between">
+            <div class="text-[11px] font-mono text-[#fbff2d] uppercase font-bold">2. + Nexus Margin</div>
+            <div id="nexusMenuPremiumInr" class="text-2xl font-black font-mono text-[#fbff2d] my-2">+₹0.45</div>
+            <div id="nexusMenuPremiumPaise" class="text-xs font-mono text-[#d3d7e0]">+45.0 Paise Fixed Margin</div>
+          </div>
+
+          <div class="md:col-span-2 p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-emerald-300 uppercase font-bold">3. Nexus Selling Price (Best INR)</span>
+              <span id="nexusMenuArbitragePct" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold">+0.00% vs Spot</span>
+            </div>
+            <div class="flex items-baseline gap-3 my-2">
+              <div id="nexusMenuSellingInr" class="text-3xl sm:text-4xl font-black font-mono text-emerald-400 tabular-nums">₹--</div>
+              <div id="nexusMenuSellingUsd" class="text-sm font-mono text-emerald-300/80">($-- USD)</div>
+            </div>
+            <div class="text-xs text-[#a7adb9]">Target price automatically derived above current market spot rate.</div>
+          </div>
+        </div>
+
+        <!-- Market Demand Advisory Strip -->
+        <div class="p-4 rounded-xl bg-[#0c0d10] border border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+            <div>
+              <div class="text-[11px] font-mono text-[#8d94a3] uppercase">30-Minute Demand Timing</div>
+              <div id="nexusMenuSignalTitle" class="text-sm font-bold text-white">Monitoring High Price Demand...</div>
+            </div>
+          </div>
+          <div class="text-right font-mono">
+            <div class="text-[11px] text-[#8d94a3]">30m Market Movement</div>
+            <div id="nexusMenu30mDiff" class="text-sm font-bold text-emerald-400">+₹0.00 (+0.00%)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nexus Portal Return Simulator & Admin Controls -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 swap-card p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Nexus.vin Total INR Profit Estimator</h2>
+              <p class="text-xs text-[#8d94a3]">Compare regular market exit against Nexus +45p payout</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-amount="1000" class="btn-calc-preset px-2.5 py-1 rounded bg-[#0c0d10] hover:bg-[#1e222c] border border-white/10 text-xs font-mono text-[#d3d7e0]">1K BDX</button>
+              <button data-amount="5000" class="btn-calc-preset px-2.5 py-1 rounded bg-[#0c0d10] hover:bg-[#1e222c] border border-white/10 text-xs font-mono text-[#d3d7e0]">5K BDX</button>
+              <button data-amount="10000" class="btn-calc-preset px-2.5 py-1 rounded bg-[#fbff2d]/15 border border-[#fbff2d]/40 text-xs font-mono text-[#fbff2d] font-bold">10K BDX</button>
+              <button data-amount="50000" class="btn-calc-preset px-2.5 py-1 rounded bg-[#0c0d10] hover:bg-[#1e222c] border border-white/10 text-xs font-mono text-[#d3d7e0]">50K BDX</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="swap-leg-box p-4">
+              <label for="nexusCalcHoldingsInput" class="block text-xs text-[#989fab] mb-1.5">BDX Coins to Sell on Nexus.vin</label>
+              <input id="nexusCalcHoldingsInput" type="number" value="10000" min="1" step="100"
+                     class="w-full px-3 py-2.5 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none font-mono text-lg font-bold text-white" />
+            </div>
+            <div class="swap-leg-box p-4 flex flex-col justify-center">
+              <div class="text-xs text-[#989fab]">Regular Spot Exit Value</div>
+              <div id="nexusCalcRegularPayout" class="text-xl font-bold font-mono text-[#d3d7e0] mt-1">₹--</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/35">
+              <div class="text-xs text-emerald-300 font-semibold">Total Nexus.vin Payout (Actual + 45p)</div>
+              <div id="nexusCalcTotalPayout" class="text-2xl sm:text-3xl font-black font-mono text-emerald-400 mt-1">₹--</div>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fbff2d]/10 border border-[#fbff2d]/35">
+              <div class="text-xs text-[#fbff2d] font-semibold">Extra Net Profit from Nexus +45p</div>
+              <div id="nexusCalcExtraProfit" class="text-2xl sm:text-3xl font-black font-mono text-[#fbff2d] mt-1">+₹4,500.00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="swap-card p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <h2 class="text-base font-bold text-white">Nexus Sync &amp; Margin Control</h2>
+            <p class="text-xs text-[#989fab] leading-relaxed">
+              Sentrix derives your Nexus price automatically from real market INR feeds plus the configured margin. You can also sync custom portal quotes directly.
+            </p>
+
+            <button id="btnOpenNexusBookmarkletFromMenu" class="btn-swap-yellow w-full py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+              <span>Bookmarklet &amp; Manual Sync</span>
+            </button>
+
+            <div class="p-3.5 rounded-xl bg-[#0c0d10] border border-white/10 space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[#989fab]">Configured Margin:</span>
+                <span id="adminPremiumDisplay" class="font-mono font-bold text-[#fbff2d]">+₹0.45</span>
+              </div>
+              <button id="btnAdminEditNexusPremium" class="w-full py-2 rounded-lg bg-[#16181f] hover:bg-[#1e222c] border border-white/15 text-xs font-semibold text-white transition">
+                Admin: Edit +45 Paise Margin
+              </button>
+            </div>
+          </div>
+
+          <div class="text-[11px] font-mono text-[#788091] border-t border-white/10 pt-3">
+            Formula Margin Adjustment Requires Admin Session.
+          </div>
+        </div>
+      </section>
+    </div>
 
   </main>
 
-  <!-- ======================================================== -->
-  <!-- MODAL: ADMIN LOGIN -->
-  <!-- ======================================================== -->
-  <div id="adminLoginModal" class="modal-overlay">
-    <div class="modal-container p-6 max-w-md">
-      
-      <div class="flex items-center justify-between border-b border-[#233154] pb-3 mb-4">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-lock text-amber-400"></i>
-          <h3 class="font-bold text-base text-white">Administrator Authentication</h3>
+  <!-- ============================================================ -->
+  <!-- MODALS (Admin Auth, Settings, Nexus Sync, Simulator)         -->
+  <!-- ============================================================ -->
+
+  <!-- Modal 1: Admin Login Modal -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminLoginHeading">
+    <div class="swap-modal w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 id="adminLoginHeading" class="text-lg font-bold text-white flex items-center gap-2">
+            <span>Sentrix Admin Authentication</span>
+          </h3>
+          <p class="text-xs text-[#8d94a3]">Unlock SMTP, SMS, Telegram, ₹7.50+ Alerts &amp; Config</p>
         </div>
-        <button id="btnCloseAdminModal" class="text-slate-400 hover:text-white text-lg">
-          <i class="fa-solid fa-xmark"></i>
+        <button id="btnCloseAdminModal" class="text-[#8d94a3] hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <form id="adminLoginForm" class="p-6 space-y-4">
+        <div class="p-3 rounded-lg bg-[#fbff2d]/10 border border-[#fbff2d]/30 text-xs text-[#e5e8f0] space-y-1">
+          <div class="font-semibold text-[#fbff2d]">Default Admin Credentials:</div>
+          <div>Username: <code class="px-1.5 py-0.5 rounded bg-[#0c0d10] font-mono text-white">admin</code></div>
+          <div>Password: <code class="px-1.5 py-0.5 rounded bg-[#0c0d10] font-mono text-white">Admin@Beldex2026!</code></div>
+          <button type="button" id="btnAutoFillAdmin" class="mt-1 text-[11px] text-[#fbff2d] underline hover:text-white">Auto-fill credentials</button>
+        </div>
+
+        <div>
+          <label for="adminUsernameInput" class="block text-xs font-medium text-[#d3d7e0] mb-1">Admin Username</label>
+          <input id="adminUsernameInput" type="text" required placeholder="admin"
+                 class="w-full px-3.5 py-2.5 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none text-sm font-mono text-white" />
+        </div>
+
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-medium text-[#d3d7e0] mb-1">Admin Password</label>
+          <input id="adminPasswordInput" type="password" required placeholder="••••••••"
+                 class="w-full px-3.5 py-2.5 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none text-sm font-mono text-white" />
+        </div>
+
+        <div id="adminLoginError" class="hidden text-xs text-[#f29aa0] bg-[#e35760]/10 border border-[#e35760]/30 p-2.5 rounded-lg"></div>
+
+        <button type="submit" class="btn-swap-yellow w-full py-2.5 rounded-xl text-sm font-bold transition">
+          Unlock Admin Settings
         </button>
-      </div>
-
-      <div class="space-y-4 text-xs">
-        <p class="text-slate-300">
-          Alert configurations, channel credentials, surge simulations, and system settings are strictly restricted to <strong>Administrator</strong>.
-        </p>
-
-        <!-- Default Credentials Callout Box -->
-        <div class="p-3.5 bg-amber-950/40 border border-amber-500/40 rounded-xl space-y-1.5 shadow-md">
-          <div class="font-bold text-amber-300 flex items-center justify-between">
-            <span class="flex items-center gap-1.5">
-              <i class="fa-solid fa-key text-amber-400"></i>
-              <span>Default Admin Credentials:</span>
-            </span>
-            <button type="button" id="btnAutoFillAdmin" class="btn btn-secondary text-[10px] py-1 px-2.5 text-amber-300 border-amber-500/50 hover:bg-amber-500/20">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> Autofill
-            </button>
-          </div>
-          <div class="font-mono text-[11px] text-slate-300">
-            Username: <strong class="text-white select-all">admin</strong>
-          </div>
-          <div class="font-mono text-[11px] text-slate-300">
-            Password: <strong class="text-white select-all">Admin@Beldex2026!</strong>
-          </div>
-        </div>
-
-        <form id="adminLoginForm" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Admin Username:</label>
-            <input id="adminUsernameInput" type="text" class="input-field font-mono" placeholder="admin" required>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Admin Password:</label>
-            <input id="adminPasswordInput" type="password" class="input-field font-mono" placeholder="••••••••••••" required>
-          </div>
-
-          <div id="adminLoginError" class="hidden p-2 rounded bg-rose-950/50 border border-rose-500/40 text-rose-300 text-xs"></div>
-
-          <button type="submit" class="btn btn-primary w-full text-xs font-bold py-2.5 mt-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500">
-            <i class="fa-solid fa-right-to-bracket"></i>
-            <span>Log In as Administrator</span>
-          </button>
-        </form>
-
-      </div>
-
+      </form>
     </div>
   </div>
 
-  <!-- ======================================================== -->
-  <!-- MODAL: SETTINGS & ALERT CONFIGURATION (ADMIN ONLY) -->
-  <!-- ======================================================== -->
-  <div id="settingsModal" class="modal-overlay">
-    <div class="modal-container p-6">
-      
-      <div class="flex items-center justify-between border-b border-[#233154] pb-3 mb-4">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-sliders text-blue-400"></i>
-          <div>
-            <h3 class="font-bold text-base text-white">Alerts & Sentrix Settings</h3>
-            <span class="badge badge-amber text-[9px] py-0 px-1.5">Administrator Access</span>
-          </div>
+  <!-- Modal 2: Alerts & Threshold Configuration Modal (Admin Only) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+    <div class="swap-modal w-full max-w-2xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 id="settingsHeading" class="text-lg font-bold text-white">Admin Alert &amp; Config Settings (INR)</h3>
+          <p class="text-xs text-[#8d94a3]">Configure 30-min surge threshold, ₹7.50+ peak target, and SMTP/SMS providers</p>
         </div>
-        <button id="btnCloseSettings" class="text-slate-400 hover:text-white text-lg">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button id="btnCloseSettings" class="text-[#8d94a3] hover:text-white text-xl font-bold">&times;</button>
       </div>
 
-      <form id="settingsForm" class="space-y-5">
-        
-        <!-- MONITORING THRESHOLDS (INR PRIMARY) -->
-        <div>
-          <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">1. 30-Minute Surge & Target Thresholds (INR)</h4>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <form id="settingsForm" class="p-6 space-y-6 text-sm overflow-y-auto flex-1">
+        <!-- Section 1: Rate Thresholds & Nexus Rule -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-[#fbff2d] font-bold">1. INR Demand Thresholds &amp; Nexus +45p Formula</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs text-slate-300 mb-1">30m Surge Threshold (%):</label>
-              <input id="cfgSurgePct" type="number" step="0.5" class="input-field" placeholder="3.0">
-              <span class="text-[10px] text-slate-400">Alert triggers when 30m INR rate spikes by this %</span>
+              <label for="cfgSurgePct" class="block text-xs text-[#989fab] mb-1">30-Min Surge Threshold (%)</label>
+              <input id="cfgSurgePct" type="number" step="0.1" min="0.1" max="100" required
+                     class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none font-mono text-white" />
             </div>
             <div>
-              <label class="block text-xs text-slate-300 mb-1">Alert Cooldown (Minutes - 30m Once):</label>
-              <input id="cfgCooldown" type="number" value="30" class="input-field" placeholder="30">
-              <span class="text-[10px] text-slate-400">Strict interval: at most 1 email every 30 minutes</span>
+              <label for="cfgCooldown" class="block text-xs text-[#989fab] mb-1">Notification Cooldown (Mins)</label>
+              <input id="cfgCooldown" type="number" min="1" max="1440" required
+                     class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none font-mono text-white" />
             </div>
             <div>
-              <label class="block text-xs text-slate-300 mb-1 font-bold text-amber-400">Target Sell Price (INR ₹):</label>
-              <input id="cfgTargetInr" type="number" step="0.1" value="7.50" class="input-field font-bold font-mono text-amber-400" placeholder="7.50">
-              <span class="text-[10px] text-amber-400/90 font-semibold">Special Peak Target Template triggers at ₹7.50+</span>
+              <label for="cfgTargetInr" class="block text-xs text-[#fbff2d] font-semibold mb-1">Target Peak Price (INR ₹)</label>
+              <input id="cfgTargetInr" type="number" step="0.01" placeholder="e.g. 7.50"
+                     class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-[#fbff2d]/40 focus:border-[#fbff2d] outline-none font-mono text-white" />
             </div>
             <div>
-              <label class="block text-xs text-slate-300 mb-1">Target Sell Price (USD $):</label>
-              <input id="cfgTargetUsd" type="number" step="0.001" class="input-field font-mono" placeholder="0.0800">
-              <span class="text-[10px] text-slate-400">Optional: secondary target in USD</span>
+              <label for="cfgTargetUsd" class="block text-xs text-[#989fab] mb-1">Target High Price (USD $)</label>
+              <input id="cfgTargetUsd" type="number" step="0.0001" placeholder="Optional"
+                     class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none font-mono text-white" />
             </div>
             <div>
-              <label class="block text-xs text-indigo-300 mb-1 font-bold">Nexus Selling Premium (INR ₹ / Paise):</label>
-              <input id="cfgNexusPremiumInr" type="number" step="0.05" value="0.45" class="input-field font-bold font-mono text-indigo-300" placeholder="0.45">
-              <span class="text-[10px] text-slate-400">Selling Price = Actual Beldex + this premium (Default: 0.45 = 45 paise)</span>
+              <label for="cfgNexusPremiumInr" class="block text-xs text-emerald-400 font-semibold mb-1">Nexus Selling Margin (+INR)</label>
+              <input id="cfgNexusPremiumInr" type="number" step="0.01" value="0.45" required
+                     class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-emerald-500/40 focus:border-emerald-400 outline-none font-mono text-white" />
             </div>
             <div>
-              <label class="block text-xs text-slate-300 mb-1">Your BDX Holdings Quantity:</label>
-              <input id="cfgHoldingsBdx" type="number" step="500" value="10000" class="input-field font-mono" placeholder="10000">
-              <span class="text-[10px] text-slate-400">Default coin balance for calculating liquidation profits</span>
+              <label for="cfgHoldingsBdx" class="block text-xs text-[#989fab] mb-1">Portfolio BDX Holdings</label>
+              <input id="cfgHoldingsBdx" type="number" step="100" min="1" required
+                     class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none font-mono text-white" />
             </div>
           </div>
         </div>
 
-        <!-- TELEGRAM BOT CONFIG -->
-        <div class="border-t border-[#233154] pt-4">
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider">2. Telegram Bot Notifications</h4>
-            <label class="flex items-center gap-2 cursor-pointer text-xs">
-              <input id="cfgTgEnabled" type="checkbox" class="w-4 h-4 rounded text-sky-600">
-              <span>Enable Telegram</span>
+        <!-- Section 2: Google SMTP Email -->
+        <div class="p-4 rounded-xl bg-[#0c0d10] border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="font-semibold text-white flex items-center gap-2 cursor-pointer">
+              <input id="cfgEmailEnabled" type="checkbox" class="rounded accent-[#fbff2d]" />
+              <span>Email Alerts (Google SMTP — 30m Digest &amp; ₹7.50+ Peak Header)</span>
             </label>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Bot Token:</label>
-              <input id="cfgTgToken" type="text" class="input-field font-mono" placeholder="123456789:ABCdefGhI...">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Chat ID:</label>
-              <input id="cfgTgChatId" type="text" class="input-field font-mono" placeholder="-1001234567 or user ID">
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <input id="cfgEmailTo" type="email" placeholder="Recipient Email" class="px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none text-white" />
+            <input id="cfgSmtpHost" type="text" placeholder="SMTP Host (smtp.gmail.com)" class="px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none text-white" />
+            <input id="cfgSmtpUser" type="text" placeholder="SMTP Username" class="px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none text-white" />
+            <input id="cfgSmtpPass" type="password" placeholder="SMTP App Password (leave blank to keep)" class="px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none text-white" />
           </div>
         </div>
 
-        <!-- EMAIL (SMTP) CONFIG -->
-        <div class="border-t border-[#233154] pt-4">
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-2">
-              <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">3. Email (Google SMTP) Notifications</h4>
-              <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 font-mono border border-emerald-500/30">Google SMTP Active</span>
-            </div>
-            <label class="flex items-center gap-2 cursor-pointer text-xs">
-              <input id="cfgEmailEnabled" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600">
-              <span>Enable Email</span>
+        <!-- Section 3: Telegram -->
+        <div class="p-4 rounded-xl bg-[#0c0d10] border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="font-semibold text-white flex items-center gap-2 cursor-pointer">
+              <input id="cfgTgEnabled" type="checkbox" class="rounded accent-[#fbff2d]" />
+              <span>Telegram Bot Alerts</span>
             </label>
+            <span class="text-[10px] text-[#788091]">Instant mobile push</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Recipient Email (Send Alert To):</label>
-              <input id="cfgEmailTo" type="email" class="input-field" value="nishanthvs23@gmail.com" placeholder="nishanthvs23@gmail.com">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">SMTP Host:</label>
-              <input id="cfgSmtpHost" type="text" class="input-field" value="smtp.gmail.com" placeholder="smtp.gmail.com">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">SMTP User / From:</label>
-              <input id="cfgSmtpUser" type="text" class="input-field" value="nishanthvs23@gmail.com" placeholder="nishanthvs23@gmail.com">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">SMTP Password / App Password:</label>
-              <input id="cfgSmtpPass" type="password" class="input-field" placeholder="Google App Password (e.g. 16 characters)">
-            </div>
-          </div>
-          <div class="mt-2.5 flex items-center justify-between bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
-            <div class="text-[11px] text-slate-400">
-              <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>
-              Google SMTP Active: Dispatches to <strong class="text-slate-200">nishanthvs23@gmail.com</strong>
-            </div>
-            <button type="button" onclick="testChannel('email')" class="btn btn-secondary text-xs px-3 py-1 bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40">
-              <i class="fa-solid fa-paper-plane mr-1"></i> Test Email Now
-            </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <input id="cfgTgToken" type="password" placeholder="Bot Token" class="px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none font-mono text-white" />
+            <input id="cfgTgChatId" type="text" placeholder="Chat ID" class="px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none font-mono text-white" />
           </div>
         </div>
 
-        <!-- SMS (TWILIO / FAST2SMS) CONFIG -->
-        <div class="border-t border-[#233154] pt-4">
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">4. SMS Notifications (India / Global)</h4>
-            <label class="flex items-center gap-2 cursor-pointer text-xs">
-              <input id="cfgSmsEnabled" type="checkbox" class="w-4 h-4 rounded text-amber-600">
-              <span>Enable SMS</span>
+        <!-- Section 4: SMS & Discord -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-[#0c0d10] border border-white/10 space-y-2.5">
+            <label class="font-semibold text-white flex items-center gap-2 cursor-pointer text-xs">
+              <input id="cfgSmsEnabled" type="checkbox" class="rounded accent-[#fbff2d]" />
+              <span>SMS Alerts (Twilio / Custom)</span>
             </label>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2">
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Provider:</label>
-              <select id="cfgSmsProvider" class="input-field">
+            <div class="space-y-2 text-xs">
+              <select id="cfgSmsProvider" class="w-full px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none text-white">
                 <option value="twilio">Twilio SMS</option>
                 <option value="fast2sms">Fast2SMS (India)</option>
-                <option value="webhook">Custom SMS Webhook</option>
+                <option value="textbelt">Textbelt</option>
               </select>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Recipient Phone Number(s):</label>
-              <input id="cfgSmsTo" type="text" class="input-field font-mono" placeholder="+919876543210">
-            </div>
-          </div>
-          <!-- Twilio fields -->
-          <div id="twilioFields" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Twilio Account SID:</label>
-              <input id="cfgTwilioSid" type="text" class="input-field font-mono text-xs">
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Twilio Auth Token:</label>
-              <input id="cfgTwilioToken" type="password" class="input-field font-mono text-xs">
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Twilio From Number:</label>
-              <input id="cfgTwilioFrom" type="text" class="input-field font-mono text-xs">
+              <input id="cfgSmsTo" type="text" placeholder="To Phone (+91...)" class="w-full px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none font-mono text-white" />
+              <div id="twilioFields" class="space-y-2 pt-1">
+                <input id="cfgTwilioSid" type="text" placeholder="Twilio Account SID" class="w-full px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none font-mono text-white" />
+                <input id="cfgTwilioToken" type="password" placeholder="Twilio Auth Token" class="w-full px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none font-mono text-white" />
+                <input id="cfgTwilioFrom" type="text" placeholder="From Number" class="w-full px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none font-mono text-white" />
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- DISCORD CONFIG -->
-        <div class="border-t border-[#233154] pt-4">
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">5. Discord Webhook</h4>
-            <label class="flex items-center gap-2 cursor-pointer text-xs">
-              <input id="cfgDiscordEnabled" type="checkbox" class="w-4 h-4 rounded text-indigo-600">
-              <span>Enable Discord</span>
+          <div class="p-4 rounded-xl bg-[#0c0d10] border border-white/10 space-y-2.5">
+            <label class="font-semibold text-white flex items-center gap-2 cursor-pointer text-xs">
+              <input id="cfgDiscordEnabled" type="checkbox" class="rounded accent-[#fbff2d]" />
+              <span>Discord Webhook</span>
             </label>
-          </div>
-          <div>
-            <input id="cfgDiscordUrl" type="text" class="input-field font-mono text-xs" placeholder="https://discord.com/api/webhooks/...">
+            <input id="cfgDiscordUrl" type="url" placeholder="https://discord.com/api/webhooks/..." class="w-full px-3 py-2 rounded-lg bg-[#15171c] border border-white/10 outline-none text-xs font-mono text-white" />
           </div>
         </div>
 
-        <div class="border-t border-[#233154] pt-4 flex justify-end gap-3">
-          <button type="button" id="btnCancelSettings" class="btn btn-secondary text-xs">Cancel</button>
-          <button type="submit" class="btn btn-primary text-xs px-5">Save Configuration</button>
+        <div class="pt-3 border-t border-white/10 flex justify-end gap-3">
+          <button type="button" id="btnCancelSettings" class="px-4 py-2 rounded-lg bg-[#0c0d10] hover:bg-[#1e222c] border border-white/15 text-xs font-medium text-[#d3d7e0]">Cancel</button>
+          <button type="submit" class="btn-swap-yellow px-5 py-2 rounded-xl text-xs font-bold">
+            Save Admin Config
+          </button>
         </div>
-
       </form>
-
     </div>
   </div>
 
-  <!-- ======================================================== -->
-  <!-- MODAL: NEXUS.VIN COMPANION & BOOKMARKLET -->
-  <!-- ======================================================== -->
-  <div id="nexusModal" class="modal-overlay">
-    <div class="modal-container p-6">
-      
-      <div class="flex items-center justify-between border-b border-[#233154] pb-3 mb-4">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-link text-indigo-400"></i>
-          <h3 class="font-bold text-base text-white">Nexus.vin Companion & 1-Click Sync</h3>
+  <!-- Modal 3: Nexus.vin Sync & Manual Override Modal -->
+  <div id="nexusModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="nexusSyncHeading">
+    <div class="swap-modal w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 id="nexusSyncHeading" class="text-lg font-bold text-white">Nexus.vin Rate Sync Bridge</h3>
+          <p class="text-xs text-[#8d94a3]">Bookmarklet sync or manual INR rate override</p>
         </div>
-        <button id="btnCloseNexusModal" class="text-slate-400 hover:text-white text-lg">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button id="btnCloseNexusModal" class="text-[#8d94a3] hover:text-white text-xl font-bold">&times;</button>
       </div>
 
-      <div class="space-y-4 text-xs text-slate-300">
-        <p>
-          Because <strong>nexus.vin</strong> is protected by Cloudflare Turnstile bot verification, 
-          the cleanest, most compliant way to synchronize your authenticated account rate is via the 
-          <strong>Nexus Sentrix Companion Bookmarklet</strong>.
-        </p>
-
-        <div class="p-4 bg-[#0d1322] rounded-xl border border-indigo-500/30 space-y-3">
-          <div class="font-bold text-indigo-400 text-sm flex items-center gap-2">
-            <i class="fa-solid fa-bookmark"></i>
-            <span>1-Click Bookmarklet</span>
-          </div>
-          <p class="text-slate-400">
-            Drag the button below to your browser bookmarks bar (or click "Copy Code" to create a bookmark manually):
+      <div class="p-6 space-y-5 text-sm">
+        <div class="p-4 rounded-xl bg-[#0c0d10] border border-white/10 space-y-3">
+          <div class="text-xs font-bold text-[#fbff2d] uppercase">Option A: 1-Click Chrome Bookmarklet</div>
+          <p class="text-xs text-[#989fab]">
+            Drag this button to your Chrome bookmarks bar, open <code class="text-[#fbff2d]">nexus.vin</code>, and click it to push live exchange quotes to Sentrix:
           </p>
           <div class="flex items-center gap-3">
-            <a id="bookmarkletAnchor" href="#" class="btn btn-primary text-xs font-bold py-2 px-4 shadow-lg shadow-blue-500/20">
-              📌 Sync Nexus Rate
+            <a id="bookmarkletAnchor" href="#" class="btn-swap-yellow px-4 py-2 rounded-xl text-xs font-bold inline-block cursor-grab" title="Drag me to bookmarks bar">
+              Sync Nexus.vin Rate
             </a>
-            <button id="btnCopyBookmarklet" class="btn btn-secondary text-xs">
-              <i class="fa-solid fa-copy"></i>
-              <span>Copy JavaScript Code</span>
+            <button id="btnCopyBookmarklet" class="px-3 py-2 rounded-lg bg-[#16181f] hover:bg-[#1e222c] border border-white/15 text-xs text-white font-medium">
+              Copy Code
             </button>
           </div>
         </div>
 
-        <div class="p-3 bg-blue-950/30 rounded-lg border border-blue-500/20 space-y-1">
-          <div class="font-bold text-blue-400">How to use on Nexus:</div>
-          <ol class="list-decimal list-inside space-y-1 text-slate-300">
-            <li>Log into your account on <strong>https://nexus.vin</strong> in Chrome, Firefox, Safari or Edge.</li>
-            <li>Click the <strong>📌 Sync Nexus Rate</strong> bookmark in your browser bar.</li>
-            <li>The rate is instantly detected and transmitted to this Sentrix dashboard!</li>
-          </ol>
-        </div>
-
-        <!-- Manual Rate Override -->
-        <div class="border-t border-[#233154] pt-3">
-          <div class="font-bold text-white mb-2">Or Enter Current Nexus Rate Manually (INR ₹):</div>
+        <div class="p-4 rounded-xl bg-[#0c0d10] border border-white/10 space-y-3">
+          <div class="text-xs font-bold text-white uppercase">Option B: Manual INR Quote Entry (Admin)</div>
           <div class="flex gap-2">
-            <input id="modalManualRateInput" type="number" step="0.01" placeholder="e.g. ₹7.15 or $0.076" class="input-field font-mono">
-            <button id="btnSubmitManualRate" class="btn btn-primary whitespace-nowrap text-xs">Update Rate</button>
+            <input id="modalManualRateInput" type="number" step="0.0001" placeholder="e.g. 7.1500"
+                   class="flex-1 px-3 py-2 rounded-lg bg-[#15171c] border border-white/15 focus:border-[#fbff2d] outline-none font-mono text-white text-sm" />
+            <button id="btnSubmitManualRate" class="btn-swap-yellow px-4 py-2 rounded-xl text-xs font-bold">
+              Push INR Quote
+            </button>
           </div>
         </div>
-
       </div>
-
     </div>
   </div>
 
-  <!-- ======================================================== -->
-  <!-- MODAL: SURGE SIMULATOR (ADMIN ONLY) -->
-  <!-- ======================================================== -->
-  <div id="simulateModal" class="modal-overlay">
-    <div class="modal-container p-6 max-w-md">
-      
-      <div class="flex items-center justify-between border-b border-[#233154] pb-3 mb-4">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-bolt-lightning text-emerald-400"></i>
-          <div>
-            <h3 class="font-bold text-base text-white">Simulate 30m Price Surge (INR)</h3>
-            <span class="badge badge-amber text-[9px] py-0 px-1.5">Administrator Access</span>
-          </div>
+  <!-- Modal 4: Surge Simulation Modal (Admin Only) -->
+  <div id="simulateModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="simModalHeading">
+    <div class="swap-modal w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 id="simModalHeading" class="text-lg font-bold text-white">Simulate 30-Min Price Surge</h3>
+          <p class="text-xs text-[#8d94a3]">Test surge math, UI glow &amp; alert email dispatch</p>
         </div>
-        <button id="btnCloseSimulateModal" class="text-slate-400 hover:text-white text-lg">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <button id="btnCloseSimulateModal" class="text-[#8d94a3] hover:text-white text-xl font-bold">&times;</button>
       </div>
 
-      <div class="space-y-4 text-xs">
-        <p class="text-slate-300">
-          Simulate an immediate high demand price surge over a 30-minute interval in INR to test audio chimes and dispatch alerts to your phone and email.
-        </p>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Select Surge Percentage:</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" class="btn btn-secondary sim-pct-btn text-xs py-2 active" data-pct="5.0">+5.0%</button>
-            <button type="button" class="btn btn-secondary sim-pct-btn text-xs py-2" data-pct="10.0">+10.0%</button>
-            <button type="button" class="btn btn-secondary sim-pct-btn text-xs py-2" data-pct="25.0">+25.0%</button>
-          </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <button data-pct="3.5" class="sim-pct-btn py-2.5 px-3 rounded-lg bg-[#0c0d10] hover:bg-emerald-500/15 border border-white/15 hover:border-emerald-400 text-xs font-mono text-white">+3.5% Surge</button>
+          <button data-pct="5.0" class="sim-pct-btn py-2.5 px-3 rounded-lg bg-[#0c0d10] hover:bg-emerald-500/15 border border-white/15 hover:border-emerald-400 text-xs font-mono text-white">+5.0% Surge</button>
+          <button data-pct="10.0" class="sim-pct-btn py-2.5 px-3 rounded-lg bg-[#0c0d10] hover:bg-[#fbff2d]/15 border border-white/15 hover:border-[#fbff2d] text-xs font-mono text-[#fbff2d]">+10.0% High</button>
+          <button data-pct="15.0" class="sim-pct-btn py-2.5 px-3 rounded-lg bg-[#0c0d10] hover:bg-[#e35760]/15 border border-white/15 hover:border-[#e35760] text-xs font-mono text-[#f29aa0]">+15.0% Peak</button>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Or Custom Surge %:</label>
-          <input id="simCustomPct" type="number" step="0.1" value="7.5" class="input-field font-mono">
+          <label for="simCustomPct" class="block text-xs text-[#989fab] mb-1">Custom 30-Min Surge (%)</label>
+          <input id="simCustomPct" type="number" step="0.5" value="8.5"
+                 class="w-full px-3 py-2 rounded-lg bg-[#0c0d10] border border-white/15 focus:border-[#fbff2d] outline-none font-mono text-white" />
         </div>
 
-        <label class="flex items-center gap-2 cursor-pointer text-slate-300">
-          <input id="simTriggerAlertsCheck" type="checkbox" checked class="w-4 h-4 rounded text-emerald-500">
-          <span>Trigger real alerts (SMS, Email, Telegram) if enabled</span>
+        <label class="flex items-center gap-2 text-xs text-[#d3d7e0] cursor-pointer">
+          <input id="simTriggerAlertsCheck" type="checkbox" checked class="rounded accent-[#fbff2d]" />
+          <span>Dispatch real configured alerts (Email / Telegram / SMS)</span>
         </label>
 
-        <button id="btnExecuteSimulation" class="btn btn-success w-full text-xs font-bold py-2.5">
-          <i class="fa-solid fa-fire"></i>
-          <span>Execute Simulation Now</span>
+        <button id="btnExecuteSimulation" class="btn-swap-yellow w-full py-2.5 rounded-xl text-xs font-bold">
+          Inject Simulated Surge Now
         </button>
       </div>
-
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Interactive UI Logic -->
+  <script src="app.js?v=20261215"></script>
 </body>
 </html>
