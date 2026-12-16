@@ -77,7 +77,7 @@ async def serve_index():
 
 @app.get("/{asset_name}")
 async def serve_root_static_assets(asset_name: str):
-    if asset_name in {"app.js", "styles.css", "bookmarklet.js"}:
+    if asset_name in {"app.js", "styles.css", "bookmarklet.js", "sentrix-logo.png"}:
         asset_path = STATIC_DIR / asset_name
         if asset_path.exists():
             return FileResponse(asset_path)

@@ -2,6 +2,7 @@ package com.sentrix.beldex.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,10 +34,13 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sentrix.beldex.R
 import com.sentrix.beldex.data.PricePoint
 import com.sentrix.beldex.ui.theme.BeldexBlack
 import com.sentrix.beldex.ui.theme.BeldexBorder
@@ -56,43 +60,15 @@ fun SentrixShieldBadge(
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
 ) {
-    val inkColor = BeldexGreenInk
-    Box(
+    Image(
+        painter = painterResource(id = R.drawable.sentrix_logo),
+        contentDescription = "Sentrix Logo",
+        contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)
             .clip(RoundedCornerShape(10.dp))
-            .background(BeldexGreen),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.size(size * 0.58f)) {
-            val w = this.size.width
-            val h = this.size.height
-            val shieldPath = Path().apply {
-                moveTo(w * 0.5f, h * 0.06f)
-                lineTo(w * 0.9f, h * 0.24f)
-                lineTo(w * 0.9f, h * 0.52f)
-                cubicTo(w * 0.9f, h * 0.76f, w * 0.68f, h * 0.90f, w * 0.5f, h * 0.96f)
-                cubicTo(w * 0.32f, h * 0.90f, w * 0.1f, h * 0.76f, w * 0.1f, h * 0.52f)
-                lineTo(w * 0.1f, h * 0.24f)
-                close()
-            }
-            drawPath(
-                path = shieldPath,
-                color = inkColor,
-                style = Stroke(width = w * 0.11f, join = StrokeJoin.Round),
-            )
-            val checkPath = Path().apply {
-                moveTo(w * 0.31f, h * 0.52f)
-                lineTo(w * 0.46f, h * 0.67f)
-                lineTo(w * 0.71f, h * 0.38f)
-            }
-            drawPath(
-                path = checkPath,
-                color = inkColor,
-                style = Stroke(width = w * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-        }
-    }
+            .border(1.dp, BeldexGreen.copy(alpha = 0.4f), RoundedCornerShape(10.dp)),
+    )
 }
 
 @Composable
