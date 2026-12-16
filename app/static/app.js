@@ -328,28 +328,67 @@ function updateMatrixCell(windowKey, diffObj) {
   }
 }
 
-let nexusSellingPremiumInr = 0.45; // 45 paise formula offset (+₹0.45 INR)
+let nexusSellingPremiumInr = (() => {
+  try {
+    const saved = parseFloat(localStorage.getItem('sentrix_nexus_premium_inr'));
+    if (!isNaN(saved) && saved >= 0) return saved;
+  } catch (e) {}
+  return 0.45;
+})();
+
+function getEffectiveNexusValues(actualInrInput) {
+  const actualInr = parseFloat(actualInrInput !== undefined ? actualInrInput : (latestAnalysis ? latestAnalysis.current_price_inr : (latestNexusState.actual_beldex_price_inr || 0))) || 0;
+  const premCfg = (typeof nexusSellingPremiumInr === 'number' && !isNaN(nexusSellingPremiumInr)) ? nexusSellingPremiumInr : 0.45;
+  const hasCustom = Boolean(
+    latestNexusState &&
+    (latestNexusState.sync_method === 'manual' || latestNexusState.sync_method === 'companion') &&
+    latestNexusState.rate_inr > 0
+  );
+  const sellingInr = hasCustom ? parseFloat(latestNexusState.rate_inr) : (actualInr + premCfg);
+  const effectiveMarginInr = sellingInr - actualInr;
+  return { actualInr, sellingInr, effectiveMarginInr, isCustom: hasCustom };
+}
+
+function applyDynamicMarginLabels(effectiveMarginInr) {
+  const margin = (typeof effectiveMarginInr === 'number' && !isNaN(effectiveMarginInr)) ? effectiveMarginInr : 0.45;
+  const paiseInt = Math.round(margin * 100);
+  const signInr = margin >= 0 ? '+₹' : '-₹';
+  const signedInr = `${signInr}${Math.abs(margin).toFixed(2)}`;
+  const signedPaise = `${paiseInt >= 0 ? '+' : ''}${paiseInt}p`;
+  const upperPaise = `${paiseInt >= 0 ? '+' : ''}${paiseInt}P`;
+  const wordPaise = `${Math.abs(paiseInt)} Paise`;
+
+  document.querySelectorAll('.dyn-margin-signed-inr').forEach(el => { el.textContent = signedInr; });
+  document.querySelectorAll('.dyn-margin-paise-badge').forEach(el => { el.textContent = signedPaise; });
+  document.querySelectorAll('.dyn-margin-paise-upper').forEach(el => { el.textContent = upperPaise; });
+  document.querySelectorAll('.dyn-margin-paise-word').forEach(el => { el.textContent = wordPaise; });
+}
 
 function updateNexusDisplay(nexus) {
   if (!nexus) return;
   latestNexusState = nexus;
-  if (nexus.nexus_selling_premium_inr) {
+  if (typeof nexus.nexus_selling_premium_inr === 'number') {
     nexusSellingPremiumInr = nexus.nexus_selling_premium_inr;
   }
   updateNexusMenuUI();
 }
 
 function updateNexusMenuUI() {
-  if (typeof syncSwapSpaceHero === 'function') syncSwapSpaceHero();
   const actualInr = latestAnalysis ? latestAnalysis.current_price_inr : (latestNexusState.actual_beldex_price_inr || 0);
   const actualUsd = latestAnalysis ? latestAnalysis.current_price_usd : (latestNexusState.actual_beldex_price_usd || 0);
-  
-  // Rule: Selling Price = Actual Beldex Price + 0.45 paise (+₹0.45 INR)
-  const premiumInr = nexusSellingPremiumInr;
-  const sellingInr = actualInr + premiumInr;
+
+  const eff = getEffectiveNexusValues(actualInr);
+  const premiumInr = eff.effectiveMarginInr;
+  const sellingInr = eff.sellingInr;
   const sellingUsd = liveUsdInr > 0 ? (sellingInr / liveUsdInr) : 0;
   const arbitragePct = actualInr > 0 ? ((sellingInr - actualInr) / actualInr) * 100.0 : 0;
-  
+  const paiseInt = Math.round(premiumInr * 100);
+  const signedPaise = `${paiseInt >= 0 ? '+' : ''}${paiseInt}p`;
+  const signedInr = `${premiumInr >= 0 ? '+₹' : '-₹'}${Math.abs(premiumInr).toFixed(2)}`;
+
+  applyDynamicMarginLabels(premiumInr);
+  if (typeof syncSwapSpaceHero === 'function') syncSwapSpaceHero();
+
   // 1. Update Card on Dashboard
   const cardActual = document.getElementById('nexusCardActualInr');
   const cardPayout = document.getElementById('nexusCardPayoutInr');
@@ -361,11 +400,11 @@ function updateNexusMenuUI() {
   
   if (cardActual) cardActual.textContent = `₹${actualInr.toFixed(4)}`;
   if (cardPayout) cardPayout.textContent = `₹${(10000 * sellingInr).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
-  if (cardBonus) cardBonus.textContent = `+₹${(10000 * premiumInr).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (cardBonus) cardBonus.textContent = `${premiumInr >= 0 ? '+' : '-'}₹${Math.abs(10000 * premiumInr).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (inrDisp) inrDisp.textContent = `₹${sellingInr.toFixed(4)}`;
   if (rateDisp) rateDisp.textContent = `($${sellingUsd.toFixed(4)} USD)`;
   if (arbDisp) arbDisp.textContent = `+${arbitragePct.toFixed(2)}%`;
-  if (syncMethodDisp) syncMethodDisp.textContent = "Selling Formula (+45p)";
+  if (syncMethodDisp) syncMethodDisp.textContent = eff.isCustom ? `Live Nexus Quote (${signedPaise})` : `Selling Formula (${signedPaise})`;
 
   // 2. Update Dedicated Nexus Menu Section Elements
   const menuActualInr = document.getElementById('nexusMenuActualInr');
@@ -380,12 +419,12 @@ function updateNexusMenuUI() {
 
   if (menuActualInr) menuActualInr.textContent = `₹${actualInr.toFixed(4)}`;
   if (menuActualUsd) menuActualUsd.textContent = `($${actualUsd.toFixed(4)} USD)`;
-  if (menuPremiumInr) menuPremiumInr.textContent = `+₹${premiumInr.toFixed(2)}`;
-  if (menuPremiumPaise) menuPremiumPaise.textContent = `${(premiumInr * 100).toFixed(0)} Paise per coin`;
+  if (menuPremiumInr) menuPremiumInr.textContent = signedInr;
+  if (menuPremiumPaise) menuPremiumPaise.textContent = `${Math.abs(paiseInt)} Paise per coin`;
   if (menuSellingInr) menuSellingInr.textContent = `₹${sellingInr.toFixed(4)}`;
   if (menuSellingUsd) menuSellingUsd.textContent = `($${sellingUsd.toFixed(4)} USD)`;
   if (menuArbitragePct) menuArbitragePct.innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i><span>+${arbitragePct.toFixed(2)}% above spot market</span>`;
-  if (adminPremiumDisplay) adminPremiumDisplay.textContent = `${premiumInr.toFixed(2)} INR (${(premiumInr * 100).toFixed(0)} paise)`;
+  if (adminPremiumDisplay) adminPremiumDisplay.textContent = `${nexusSellingPremiumInr.toFixed(2)} INR (${Math.round(nexusSellingPremiumInr * 100)} paise)`;
 
   if (latestAnalysis && menu30mDiff) {
     const diffPct = latestAnalysis.diff_30m_pct || 0.0;
@@ -400,9 +439,10 @@ function updateNexusMenuUI() {
 
 function calculateNexusReturns(actualInr, sellingInr, premiumInr) {
   if (actualInr === undefined || sellingInr === undefined || premiumInr === undefined) {
-    actualInr = latestAnalysis ? latestAnalysis.current_price_inr : 6.66;
-    premiumInr = nexusSellingPremiumInr;
-    sellingInr = actualInr + premiumInr;
+    const eff = getEffectiveNexusValues();
+    actualInr = eff.actualInr || 6.66;
+    sellingInr = eff.sellingInr;
+    premiumInr = eff.effectiveMarginInr;
   }
   const inputElem = document.getElementById('nexusCalcHoldingsInput');
   const holdings = parseFloat(inputElem ? inputElem.value : 10000) || 10000;
@@ -417,7 +457,7 @@ function calculateNexusReturns(actualInr, sellingInr, premiumInr) {
   
   if (regElem) regElem.textContent = `₹${regPayout.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (nexElem) nexElem.textContent = `₹${nexPayout.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  if (extraElem) extraElem.textContent = `+₹${extraProfit.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (extraElem) extraElem.textContent = `${extraProfit >= 0 ? '+' : '-'}₹${Math.abs(extraProfit).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function switchMainView(viewName) {
@@ -1179,8 +1219,10 @@ async function loadConfig() {
   }
 
   // Populate UI
-  document.getElementById('cfgSurgePct').value = clientSettings.surge_threshold_percent_30m;
-  document.getElementById('thresholdDisplay').textContent = `${clientSettings.surge_threshold_percent_30m}%`;
+  const cfgSurgeEl = document.getElementById('cfgSurgePct');
+  if (cfgSurgeEl) cfgSurgeEl.value = clientSettings.surge_threshold_percent_30m;
+  const thresholdDispEl = document.getElementById('thresholdDisplay');
+  if (thresholdDispEl) thresholdDispEl.textContent = `${clientSettings.surge_threshold_percent_30m}%`;
   document.getElementById('cfgCooldown').value = clientSettings.cooldown_minutes;
   document.getElementById('cfgTargetInr').value = clientSettings.target_sell_price_inr || '';
   document.getElementById('cfgTargetUsd').value = clientSettings.target_sell_price_usd || '';
@@ -1237,8 +1279,15 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
   
   const cfgNexusPrem = document.getElementById('cfgNexusPremiumInr');
   if (cfgNexusPrem) {
-    nexusSellingPremiumInr = parseFloat(cfgNexusPrem.value) || 0.45;
+    const parsedPrem = parseFloat(cfgNexusPrem.value);
+    if (!isNaN(parsedPrem) && parsedPrem >= 0) {
+      nexusSellingPremiumInr = parsedPrem;
+    }
   }
+  try {
+    localStorage.setItem('sentrix_nexus_premium_inr', nexusSellingPremiumInr.toString());
+  } catch (err) {}
+  if (latestNexusState) latestNexusState.sync_method = 'formula';
   updateNexusMenuUI();
 
   clientSettings.telegram_enabled = document.getElementById('cfgTgEnabled').checked;
@@ -1281,6 +1330,14 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
         promptAdminLogin("Admin authentication required.");
         return;
       }
+      await fetch('/api/nexus/config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${adminToken}`
+        },
+        body: JSON.stringify({ nexus_selling_premium_inr: nexusSellingPremiumInr })
+      });
     } catch (e) {}
   }
 
@@ -1943,6 +2000,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const val = parseFloat(newPrem);
         if (!isNaN(val) && val >= 0) {
           nexusSellingPremiumInr = val;
+          try { localStorage.setItem('sentrix_nexus_premium_inr', val.toString()); } catch (e) {}
+          if (latestNexusState) latestNexusState.sync_method = 'formula';
           updateNexusMenuUI();
           syncSwapSpaceHero();
           showToast(`✅ Nexus premium updated to ₹${val.toFixed(2)} (+${(val*100).toFixed(0)} paise)`, 'success');
@@ -1998,20 +2057,24 @@ function syncSwapSpaceHero(sourceEl) {
     heroQtyEl.textContent = `${holdings.toLocaleString('en-IN')} BDX`;
   }
 
-  const curInr = parseFloat(latestAnalysis.current_price_inr) || 0;
-  const prem = typeof nexusSellingPremiumInr === 'number' ? nexusSellingPremiumInr : 0.45;
-  const targetPeakInr = (typeof clientSettings !== 'undefined' && clientSettings.target_high_price_inr)
-    ? parseFloat(clientSettings.target_high_price_inr)
-    : 7.50;
+  const eff = getEffectiveNexusValues();
+  const curInr = eff.actualInr;
+  const prem = eff.effectiveMarginInr;
+  const targetPeakInr = (typeof clientSettings !== 'undefined' && clientSettings.target_sell_price_inr)
+    ? parseFloat(clientSettings.target_sell_price_inr)
+    : ((typeof clientSettings !== 'undefined' && clientSettings.target_high_price_inr)
+      ? parseFloat(clientSettings.target_high_price_inr)
+      : 7.50);
 
   const isFixed = window.sentrixSwapMode === 'fixed';
-  const effectivePerBdx = isFixed ? targetPeakInr : (curInr + prem);
+  const effectivePerBdx = isFixed ? targetPeakInr : eff.sellingInr;
 
   const hintEl = document.getElementById('swapRateTypeHint');
   if (hintEl) {
+    const premSign = prem >= 0 ? '+ ₹' : '- ₹';
     hintEl.textContent = isFixed
       ? `1 BDX = Peak Target ₹${targetPeakInr.toFixed(2)}`
-      : `1 BDX = Actual + ₹${prem.toFixed(2)}`;
+      : `1 BDX = Actual ${premSign}${Math.abs(prem).toFixed(2)}`;
   }
 
   const receiveEl = document.getElementById('swapReceiveInr');

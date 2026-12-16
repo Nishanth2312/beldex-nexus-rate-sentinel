@@ -7,6 +7,9 @@ import com.sentrix.beldex.data.DataRepository
 import com.sentrix.beldex.data.MarketSnapshot
 import com.sentrix.beldex.data.SentrixSettings
 import com.sentrix.beldex.data.SentrixTab
+import com.sentrix.beldex.data.SettingsStore
+import com.sentrix.beldex.data.formatSignedInr
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +49,27 @@ data class SentrixUiState(
     val nexusSellingPriceInr: Double
         get() = manualNexusOverrideInr ?: (snapshot.currentInr + settings.nexusPremiumInr)
 
+    val effectiveMarginInr: Double
+        get() = nexusSellingPriceInr - actualInr
+
+    val effectiveMarginPaise: Int
+        get() = (effectiveMarginInr * 100.0).roundToInt()
+
+    val signedMarginInrText: String
+        get() = formatSignedInr(effectiveMarginInr, 2)
+
+    val paiseSignedText: String
+        get() = if (effectiveMarginPaise >= 0) "+${effectiveMarginPaise}p" else "${effectiveMarginPaise}p"
+
+    val paiseWordText: String
+        get() = "${effectiveMarginPaise} Paise"
+
+    val configPaiseText: String
+        get() {
+            val paise = (settings.nexusPremiumInr * 100.0).roundToInt()
+            return if (paise >= 0) "+${paise}p" else "${paise}p"
+        }
+
     val nexusSellingPriceUsd: Double
         get() = if (snapshot.fxUsdInr > 0.0) nexusSellingPriceInr / snapshot.fxUsdInr else snapshot.currentUsd
 
@@ -80,10 +104,21 @@ data class SentrixUiState(
 
 class MainScreenViewModel(
     private val repository: DataRepository,
+    private val settingsStore: SettingsStore? = null,
     enableAutoLoop: Boolean = true,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SentrixUiState())
+    private val initialSettings = settingsStore?.loadSettings() ?: SentrixSettings()
+    private val initialOverride = settingsStore?.loadManualOverride()
+
+    private val _uiState = MutableStateFlow(
+        SentrixUiState(
+            settings = initialSettings,
+            bdxQuantityInput = initialSettings.userHoldingsBdx.toLong().toString(),
+            manualNexusOverrideInr = initialOverride,
+            countdownSeconds = initialSettings.updateIntervalSeconds,
+        ),
+    )
     val uiState: StateFlow<SentrixUiState> = _uiState.asStateFlow()
 
     private var tickerJob: Job? = null
@@ -137,14 +172,17 @@ class MainScreenViewModel(
     }
 
     fun applyManualNexusRate(rateInr: Double?) {
+        val cleanOverride = rateInr?.takeIf { r -> r > 0.0 }
+        settingsStore?.saveManualOverride(cleanOverride)
+        val cfgMargin = String.format(java.util.Locale.US, "%.2f", _uiState.value.settings.nexusPremiumInr)
         _uiState.update {
             it.copy(
-                manualNexusOverrideInr = rateInr?.takeIf { r -> r > 0.0 },
+                manualNexusOverrideInr = cleanOverride,
                 showNexusSyncDialog = false,
-                toastMessage = if (rateInr != null && rateInr > 0.0) {
-                    "Nexus manual rate synced: ₹${String.format(java.util.Locale.US, "%.4f", rateInr)}"
+                toastMessage = if (cleanOverride != null) {
+                    "Nexus manual rate synced: ₹${String.format(java.util.Locale.US, "%.4f", cleanOverride)}"
                 } else {
-                    "Reverted to dynamic Actual + ₹0.45 formula"
+                    "Reverted to dynamic Actual + ₹$cfgMargin formula"
                 },
             )
         }
@@ -207,6 +245,8 @@ class MainScreenViewModel(
             _uiState.update { it.copy(showAdminDialog = true) }
             return
         }
+        settingsStore?.saveSettings(newSettings)
+        settingsStore?.saveManualOverride(null)
         _uiState.update {
             it.copy(
                 settings = newSettings,

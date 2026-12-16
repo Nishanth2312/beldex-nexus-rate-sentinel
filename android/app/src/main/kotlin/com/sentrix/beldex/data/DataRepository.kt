@@ -22,7 +22,8 @@ interface DataRepository {
 }
 
 class DefaultDataRepository : DataRepository {
-    // Android emulator host loopback; gracefully falls back to public exchange APIs if absent
+    // Waydroid host bridge & Android emulator loopback; gracefully falls back to public exchange APIs
+    private val localBackendHosts = listOf("http://192.168.240.1:8088", "http://10.0.2.2:8088")
     private val localBackendBase = "http://10.0.2.2:8088"
     private val rollingHistory = mutableListOf<PricePoint>()
 
@@ -30,37 +31,39 @@ class DefaultDataRepository : DataRepository {
         val nowTime = SimpleDateFormat("hh:mm:ss a", Locale.US).format(Date())
 
         // 1. Try local Sentrix FastAPI backend first (full accuracy + synced DB history)
-        val backendResult = runCatching {
-            val diffJson = httpGetJson("$localBackendBase/api/rates/diff-30m", connectMs = 1500, readMs = 2500)
-            val obj = JSONObject(diffJson)
-            val curInr = obj.optDouble("current_price_inr", 0.0)
-            if (curInr <= 0.0) error("Invalid local rate")
-            val curUsd = obj.optDouble("current_price_usd", 0.07)
-            val fx = obj.optDouble("fx_usd_inr", if (curUsd > 0) curInr / curUsd else 91.5)
-            val past30Inr = obj.optDouble("price_30m_ago_inr", curInr)
-            val past30Usd = obj.optDouble("price_30m_ago_usd", curUsd)
-            val indInr = if (obj.isNull("indian_exchange_inr")) null else obj.optDouble("indian_exchange_inr")
+        val backendResult = localBackendHosts.firstNotNullOfOrNull { host ->
+            runCatching {
+                val diffJson = httpGetJson("$host/api/rates/diff-30m", connectMs = 800, readMs = 1500)
+                val obj = JSONObject(diffJson)
+                val curInr = obj.optDouble("current_price_inr", 0.0)
+                if (curInr <= 0.0) error("Invalid local rate")
+                val curUsd = obj.optDouble("current_price_usd", 0.07)
+                val fx = obj.optDouble("fx_usd_inr", if (curUsd > 0) curInr / curUsd else 91.5)
+                val past30Inr = obj.optDouble("price_30m_ago_inr", curInr)
+                val past30Usd = obj.optDouble("price_30m_ago_usd", curUsd)
+                val indInr = if (obj.isNull("indian_exchange_inr")) null else obj.optDouble("indian_exchange_inr")
 
-            val intervalsObj = obj.optJSONObject("intervals")
-            val intervals = buildIntervals(intervalsObj, curInr, past30Inr)
+                val intervalsObj = obj.optJSONObject("intervals")
+                val intervals = buildIntervals(intervalsObj, curInr, past30Inr)
 
-            val historyJson = httpGetJson("$localBackendBase/api/rates/history?hours=24", connectMs = 1500, readMs = 2500)
-            val chartPoints = parseChartHistory(historyJson, curInr, curUsd, past30Inr, past30Usd)
+                val historyJson = httpGetJson("$host/api/rates/history?hours=24", connectMs = 800, readMs = 1500)
+                val chartPoints = parseChartHistory(historyJson, curInr, curUsd, past30Inr, past30Usd)
 
-            MarketSnapshot(
-                currentInr = curInr,
-                currentUsd = curUsd,
-                fxUsdInr = fx,
-                past30mInr = past30Inr,
-                past30mUsd = past30Usd,
-                indianExchangeInr = indInr,
-                sourceLabel = "Sentrix Backend (${obj.optString("source_label", "Multi-Exchange")})",
-                isLiveFeed = true,
-                updatedAtLabel = nowTime,
-                intervals = intervals,
-                chartPoints = chartPoints,
-            )
-        }.getOrNull()
+                MarketSnapshot(
+                    currentInr = curInr,
+                    currentUsd = curUsd,
+                    fxUsdInr = fx,
+                    past30mInr = past30Inr,
+                    past30mUsd = past30Usd,
+                    indianExchangeInr = indInr,
+                    sourceLabel = "Sentrix Backend (${obj.optString("source_label", "Multi-Exchange")})",
+                    isLiveFeed = true,
+                    updatedAtLabel = nowTime,
+                    intervals = intervals,
+                    chartPoints = chartPoints,
+                )
+            }.getOrNull()
+        }
 
         if (backendResult != null) return@withContext backendResult
 

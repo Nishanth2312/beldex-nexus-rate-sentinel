@@ -78,6 +78,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.sentrix.beldex.data.AlertRecord
+import com.sentrix.beldex.data.AndroidPrefsStore
 import com.sentrix.beldex.data.DefaultDataRepository
 import com.sentrix.beldex.data.IntervalDiff
 import com.sentrix.beldex.data.MarketSnapshot
@@ -116,10 +117,13 @@ import kotlinx.coroutines.launch
 fun MainScreen(
     onItemClick: (NavKey) -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: MainScreenViewModel = viewModel { MainScreenViewModel(DefaultDataRepository()) },
+    viewModel: MainScreenViewModel? = null,
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val appContext = context.applicationContext
+    val resolvedViewModel: MainScreenViewModel = viewModel
+        ?: viewModel { MainScreenViewModel(DefaultDataRepository(), settingsStore = AndroidPrefsStore(appContext)) }
+    val state by resolvedViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val notifPermissionLauncher = rememberLauncherForActivityResult(
@@ -130,49 +134,49 @@ fun MainScreen(
     LaunchedEffect(state.toastMessage) {
         state.toastMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
-            viewModel.consumeToast()
+            resolvedViewModel.consumeToast()
         }
     }
 
     LaunchedEffect(state.pendingNotification) {
         state.pendingNotification?.let { (title, body) ->
             AlertNotifier.sendSurgeNotification(context, title, body)
-            viewModel.consumeNotification()
+            resolvedViewModel.consumeNotification()
         }
     }
 
     SentrixMainScaffold(
         state = state,
         snackbarHostState = snackbarHostState,
-        onSelectTab = viewModel::selectTab,
-        onRefreshNow = { viewModel.refreshAll(showSpinner = false) },
-        onQuantityChange = viewModel::updateBdxQuantity,
-        onSelectPreset = viewModel::selectPresetQuantity,
-        onToggleSwapMode = viewModel::setSwapModeFloating,
-        onOpenNexusSync = { viewModel.setNexusSyncDialogVisible(true) },
+        onSelectTab = resolvedViewModel::selectTab,
+        onRefreshNow = { resolvedViewModel.refreshAll(showSpinner = false) },
+        onQuantityChange = resolvedViewModel::updateBdxQuantity,
+        onSelectPreset = resolvedViewModel::selectPresetQuantity,
+        onToggleSwapMode = resolvedViewModel::setSwapModeFloating,
+        onOpenNexusSync = { resolvedViewModel.setNexusSyncDialogVisible(true) },
         onCopyNexusRate = {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val clip = ClipData.newPlainText("Nexus Selling Price", formatInr(state.nexusSellingPriceInr, 4))
             clipboard.setPrimaryClip(clip)
         },
-        onSelectChartHours = viewModel::setChartHours,
-        onToggleChartCurrency = viewModel::toggleChartCurrency,
-        onOpenSellingLadder = viewModel::openSellingLadder,
-        onLadderScrollDone = viewModel::consumeLadderScroll,
+        onSelectChartHours = resolvedViewModel::setChartHours,
+        onToggleChartCurrency = resolvedViewModel::toggleChartCurrency,
+        onOpenSellingLadder = resolvedViewModel::openSellingLadder,
+        onLadderScrollDone = resolvedViewModel::consumeLadderScroll,
         onToggleAdminDialog = {
-            if (state.isAdminUnlocked) viewModel.lockAdminSession() else viewModel.setAdminDialogVisible(true)
+            if (state.isAdminUnlocked) resolvedViewModel.lockAdminSession() else resolvedViewModel.setAdminDialogVisible(true)
         },
-        onAttemptLogin = viewModel::attemptAdminLogin,
-        onDismissAdminDialog = { viewModel.setAdminDialogVisible(false) },
-        onSaveSettings = viewModel::updateAdminSettings,
+        onAttemptLogin = resolvedViewModel::attemptAdminLogin,
+        onDismissAdminDialog = { resolvedViewModel.setAdminDialogVisible(false) },
+        onSaveSettings = resolvedViewModel::updateAdminSettings,
         onSimulateSurge = { pct ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            viewModel.triggerSimulatedSurge(pct, dispatchAlerts = true)
+            resolvedViewModel.triggerSimulatedSurge(pct, dispatchAlerts = true)
         },
-        onApplyManualNexusRate = viewModel::applyManualNexusRate,
-        onDismissNexusSync = { viewModel.setNexusSyncDialogVisible(false) },
+        onApplyManualNexusRate = resolvedViewModel::applyManualNexusRate,
+        onDismissNexusSync = { resolvedViewModel.setNexusSyncDialogVisible(false) },
         modifier = modifier,
     )
 }
@@ -296,6 +300,8 @@ internal fun SentrixMainScaffold(
     if (state.showNexusSyncDialog) {
         NexusSyncModalDialog(
             currentOverride = state.manualNexusOverrideInr,
+            configuredMarginInr = state.settings.nexusPremiumInr,
+            configPaiseText = state.configPaiseText,
             onDismiss = onDismissNexusSync,
             onApplyRate = onApplyManualNexusRate,
         )
@@ -344,7 +350,7 @@ private fun SentrixHeaderBar(
                             )
                         }
                         Text(
-                            text = "2M CYCLE: ${state.countdownFormatted} • Nexus +₹0.45",
+                            text = "2M CYCLE: ${state.countdownFormatted} • Nexus ${state.signedMarginInrText}",
                             color = TextMuted,
                             fontSize = 10.sp,
                             fontFamily = MonoFont,
@@ -483,7 +489,7 @@ private fun NexusPortalFirstPage(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            BeldexStatusPill(label = "NEXUS.VIN PORTAL • ACTUAL + ₹0.45 FORMULA")
+            BeldexStatusPill(label = "NEXUS.VIN PORTAL • ACTUAL ${state.signedMarginInrText} FORMULA")
             Text(
                 text = "Nexus.vin Selling Portal.",
                 color = TextPrimary,
@@ -491,7 +497,7 @@ private fun NexusPortalFirstPage(
                 fontWeight = FontWeight.Black,
             )
             Text(
-                text = "Earn +₹${String.format(java.util.Locale.US, "%.2f", state.settings.nexusPremiumInr)} Above Beldex Spot.",
+                text = "Earn ${state.signedMarginInrText} Above Beldex Spot.",
                 color = BeldexGreen,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -597,7 +603,7 @@ private fun NexusPortalFirstPage(
                     border = BorderStroke(1.dp, BeldexGreen.copy(alpha = 0.45f)),
                 ) {
                     Text(
-                        text = "2. Nexus Margin: +${formatInr(state.settings.nexusPremiumInr)} (${(state.settings.nexusPremiumInr * 100).toInt()} Paise)",
+                        text = "2. Nexus Margin: ${state.signedMarginInrText} (${state.paiseWordText})",
                         color = BeldexGreen,
                         fontSize = 11.sp,
                         fontFamily = MonoFont,
@@ -614,7 +620,13 @@ private fun NexusPortalFirstPage(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text("Total Nexus.vin Payout", color = TextMuted, fontSize = 11.sp)
-                    Text("Instant +45p Formula", color = BeldexGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = MonoFont)
+                    Text(
+                        text = "Instant ${state.paiseSignedText} Formula",
+                        color = BeldexGreen,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = MonoFont,
+                    )
                 }
 
                 Row(
@@ -732,7 +744,7 @@ private fun NexusPortalFirstPage(
             }
 
             Text(
-                text = "Formula Execution: Actual Beldex Rate (${formatInr(state.actualInr, 4)}) + ${formatInr(state.settings.nexusPremiumInr)} margin.",
+                text = "Formula Execution: Actual Beldex Rate (${formatInr(state.actualInr, 4)}) ${state.signedMarginInrText} margin.",
                 color = TextMuted,
                 fontSize = 12.sp,
             )
@@ -748,7 +760,7 @@ private fun NexusPortalFirstPage(
                     border = BorderStroke(1.dp, BeldexBorderStrong),
                 ) {
                     Text(
-                        text = if (state.isAdminUnlocked) "Edit +45p / ₹7.50+ Target" else "Admin: Alerts & Margin",
+                        text = if (state.isAdminUnlocked) "Edit ${state.paiseSignedText} / ₹7.50+ Target" else "Admin: Alerts & Margin",
                         color = TextPrimary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -765,7 +777,7 @@ private fun NexusPortalFirstPage(
             }
         }
 
-        SentrixMarketsFooter()
+        SentrixMarketsFooter(marginBadge = state.paiseSignedText)
     }
 }
 
@@ -818,7 +830,7 @@ private fun MarketAggregatorPage(
                     .padding(3.dp),
             ) {
                 ModeSegmentButton(
-                    label = "Floating (+45p)",
+                    label = "Floating (${state.paiseSignedText})",
                     selected = state.swapModeFloating,
                     onClick = { onToggleSwapMode(true) },
                     modifier = Modifier.weight(1f),
@@ -862,7 +874,7 @@ private fun MarketAggregatorPage(
                         fontSize = 11.sp,
                     )
                     Text(
-                        text = if (state.swapModeFloating) "+₹0.45/BDX" else "@ ₹${String.format(java.util.Locale.US, "%.2f", state.settings.targetPeakInr)}",
+                        text = if (state.swapModeFloating) "${state.signedMarginInrText}/BDX" else "@ ₹${String.format(java.util.Locale.US, "%.2f", state.settings.targetPeakInr)}",
                         color = BeldexGreen,
                         fontSize = 11.sp,
                         fontFamily = MonoFont,
@@ -888,10 +900,10 @@ private fun MarketAggregatorPage(
 
         OfferComparisonRow(
             title = "Nexus.vin Selling Price",
-            subtitle = "Per BDX: ${formatInr(state.nexusSellingPriceInr, 4)} (+45p Rule)",
+            subtitle = "Per BDX: ${formatInr(state.nexusSellingPriceInr, 4)} (${state.paiseSignedText} Rule)",
             payout = formatInr(state.nexusTotalPayoutInr, 0),
             rightSub = "+${formatInr(state.nexusExtraProfitInr, 0)} edge",
-            badge = "NEXUS +45P",
+            badge = "NEXUS ${state.paiseSignedText.uppercase()}",
             highlighted = true,
             onClick = onOpenNexusPortal,
         )
@@ -968,7 +980,7 @@ private fun MarketAggregatorPage(
             LadderTierRow("+25% Peak Target", snap.currentInr * 1.25, state.parsedQuantity, BeldexCoral)
         }
 
-        SentrixMarketsFooter()
+        SentrixMarketsFooter(marginBadge = state.paiseSignedText)
     }
 }
 
@@ -1283,16 +1295,16 @@ private fun AlertsAndAdminPage(
             }
         }
 
-        SentrixMarketsFooter()
+        SentrixMarketsFooter(marginBadge = state.paiseSignedText)
     }
 }
 
 @Composable
-private fun SentrixMarketsFooter() {
+private fun SentrixMarketsFooter(marginBadge: String = "+45p") {
     val context = LocalContext.current
-    val markets = remember {
+    val markets = remember(marginBadge) {
         listOf(
-            Triple("Nexus.vin", "Portal (+45p)", "https://nexus.vin"),
+            Triple("Nexus.vin", "Portal ($marginBadge)", "https://nexus.vin"),
             Triple("KuCoin", "BDX / USDT", "https://www.kucoin.com/trade/BDX-USDT"),
             Triple("CoinGecko", "BDX / INR", "https://www.coingecko.com/en/coins/beldex"),
             Triple("CoinDCX", "India Book", "https://coindcx.com/trade/BDXUSDT"),
@@ -1493,10 +1505,13 @@ private fun AdminLoginModalDialog(
 @Composable
 private fun NexusSyncModalDialog(
     currentOverride: Double?,
+    configuredMarginInr: Double,
+    configPaiseText: String,
     onDismiss: () -> Unit,
     onApplyRate: (Double?) -> Unit,
 ) {
     var rateText by remember { mutableStateOf(currentOverride?.toString() ?: "") }
+    val marginStr = String.format(java.util.Locale.US, "%.2f", configuredMarginInr)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1505,7 +1520,7 @@ private fun NexusSyncModalDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Override Nexus.vin INR quote manually or leave blank to use Actual + ₹0.45 formula:",
+                    "Override Nexus.vin INR quote manually or leave blank to use Actual + ₹$marginStr formula:",
                     color = TextMuted,
                     fontSize = 12.sp,
                 )
@@ -1537,7 +1552,7 @@ private fun NexusSyncModalDialog(
                 onApplyRate(null)
                 onDismiss()
             }) {
-                Text("Reset +45p Formula", color = TextMuted)
+                Text("Reset $configPaiseText Formula", color = TextMuted)
             }
         },
     )

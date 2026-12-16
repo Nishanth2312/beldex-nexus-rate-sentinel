@@ -65,6 +65,24 @@ class MainScreenViewModelTest {
         assertEquals(1, vm.uiState.value.alertsHistory.size)
         assertEquals("PEAK ₹7.50+", vm.uiState.value.alertsHistory.first().alertType)
     }
+
+    @Test
+    fun dynamicNexusMargin_updatesAllFormulaLabelsAndManualOverrideSpread() = runTest(testDispatcher) {
+        val vm = MainScreenViewModel(FakeSentrixRepository(), enableAutoLoop = false)
+        vm.refreshAll()
+        vm.attemptAdminLogin("admin", "Admin@Beldex2026!")
+
+        vm.updateAdminSettings(SentrixSettings(nexusPremiumInr = 0.40))
+        assertEquals("+40p", vm.uiState.value.paiseSignedText)
+        assertEquals("+₹0.40", vm.uiState.value.signedMarginInrText)
+        assertEquals("40 Paise", vm.uiState.value.paiseWordText)
+
+        // Variable daily spot override of ₹6.90 vs actual ₹6.40 => +₹0.50 (+50p)
+        vm.applyManualNexusRate(6.90)
+        assertEquals("+50p", vm.uiState.value.paiseSignedText)
+        assertEquals("+₹0.50", vm.uiState.value.signedMarginInrText)
+        assertEquals("50 Paise", vm.uiState.value.paiseWordText)
+    }
 }
 
 private class FakeSentrixRepository : DataRepository {

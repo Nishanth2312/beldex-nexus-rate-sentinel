@@ -84,7 +84,7 @@
         <nav class="flex items-center gap-1 sm:gap-4" role="tablist" aria-label="Sentrix Primary Views">
           <button id="navTabNexusMenu" role="tab" aria-selected="true" class="nav-tab active px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2">
             <span>Nexus.vin Portal</span>
-            <span class="px-1.5 py-0.5 rounded bg-[#00db09]/15 text-[#00db09] border border-[#00db09]/35 text-[10px] font-mono font-bold">+₹0.45</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#00db09]/15 text-[#00db09] border border-[#00db09]/35 text-[10px] font-mono font-bold dyn-margin-signed-inr">+₹0.45</span>
           </button>
           <button id="navTabDashboard" role="tab" aria-selected="false" class="nav-tab px-3 py-2.5 text-xs sm:text-sm flex items-center gap-2">
             <span>Rate Aggregator</span>
@@ -95,7 +95,7 @@
         </nav>
 
         <div class="hidden lg:flex items-center gap-2 text-[11px] font-mono text-[#8c9c91]">
-          <span class="px-2 py-0.5 rounded bg-[#0e1310] border border-[#00db09]/30 text-[#00db09]">FORMULA: SELL = ACTUAL + ₹0.45</span>
+          <span class="px-2 py-0.5 rounded bg-[#0e1310] border border-[#00db09]/30 text-[#00db09]">FORMULA: SELL = ACTUAL <span class="dyn-margin-signed-inr">+₹0.45</span></span>
         </div>
       </div>
     </div>
@@ -106,7 +106,7 @@
     <div class="max-w-7xl mx-auto flex items-center justify-between text-xs text-[#00db09]">
       <div class="flex items-center gap-2">
         <span class="font-bold">ADMIN SESSION ACTIVE:</span>
-        <span class="text-[#c9d4cc]">Full SMTP, SMS, Telegram, Discord, ₹7.50+ Peak Target &amp; Nexus +45p configuration unlocked.</span>
+        <span class="text-[#c9d4cc]">Full SMTP, SMS, Telegram, Discord, ₹7.50+ Peak Target &amp; Nexus <span class="dyn-margin-paise-badge">+45p</span> configuration unlocked.</span>
       </div>
       <button id="btnQuickLogout" class="underline hover:text-white font-semibold">Lock Admin</button>
     </div>
@@ -124,13 +124,13 @@
       <section class="text-center max-w-4xl mx-auto pt-2 pb-1 space-y-2">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0e1310] border border-[#00db09]/30 text-[11px] font-mono text-[#c9d4cc]">
           <span class="w-1.5 h-1.5 rounded-full bg-[#00db09] animate-pulse"></span>
-          <span>NEXUS.VIN SELLING PORTAL &bull; ACTUAL BELDEX PRICE + ₹0.45 FORMULA</span>
+          <span>NEXUS.VIN SELLING PORTAL &bull; ACTUAL BELDEX PRICE <span class="dyn-margin-signed-inr">+₹0.45</span> FORMULA</span>
         </div>
         <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
-          Nexus.vin Selling Portal. <span class="text-[#00db09]">Earn +₹0.45 Above Spot.</span>
+          Nexus.vin Selling Portal. <span class="text-[#00db09]">Earn <span class="dyn-margin-signed-inr">+₹0.45</span> Above Spot.</span>
         </h1>
         <p class="text-xs sm:text-sm text-[#8c9c91]">
-          Live Beldex (BDX) spot aggregation paired directly with Nexus.vin execution payouts (<span class="text-white font-mono">Actual + 45 Paise</span>) updated every 2 minutes.
+          Live Beldex (BDX) spot aggregation paired directly with Nexus.vin execution payouts (<span class="text-white font-mono">Actual + <span class="dyn-margin-paise-word">45 Paise</span></span>) updated every 2 minutes.
         </p>
       </section>
 
@@ -187,8 +187,8 @@
           <!-- LEG 2: You Receive (Nexus Total INR Payout) -->
           <div class="swap-leg-box p-4 space-y-2">
             <div class="flex items-center justify-between text-xs text-[#8c9c91]">
-              <span class="font-medium">Total Nexus.vin Payout (Actual + 45p)</span>
-              <span class="text-[11px] font-mono text-[#00db09] font-semibold">Instant INR Formula</span>
+              <span class="font-medium">Total Nexus.vin Payout (Actual <span class="dyn-margin-paise-badge">+45p</span>)</span>
+              <span class="text-[11px] font-mono text-[#00db09] font-semibold">Instant <span class="dyn-margin-paise-badge">+45p</span> Formula</span>
             </div>
 
             <div class="flex items-center justify-between gap-3">
@@ -236,7 +236,7 @@
             </div>
 
             <p class="text-xs text-[#9ca8a0]">
-              Formula Execution: <strong class="text-white">Actual Beldex Rate + ₹0.45</strong> derived continuously above market spot liquidity.
+              Formula Execution: <strong class="text-white">Actual Beldex Rate <span class="dyn-margin-signed-inr">+₹0.45</span></strong> derived continuously above market spot liquidity.
             </p>
 
             <div class="flex items-center justify-between pt-3 border-t border-white/10 gap-3 flex-wrap">
@@ -245,7 +245,7 @@
                 <strong id="adminPremiumDisplay" class="text-[#00db09] ml-1">+₹0.45</strong>
               </div>
               <button id="btnAdminEditNexusPremium" class="px-3 py-1.5 rounded-lg bg-[#060807] hover:bg-[#141b16] border border-white/15 text-xs font-semibold text-white transition">
-                Admin: Edit +45 Paise Margin
+                Admin: Edit <span class="dyn-margin-paise-word">45 Paise</span> Margin
               </button>
             </div>
           </div>
@@ -296,9 +296,9 @@
         </div>
         <div class="swap-card p-5 space-y-2">
           <div class="w-7 h-7 rounded-lg bg-[#00db09]/15 text-[#00db09] font-mono font-bold text-xs flex items-center justify-center border border-[#00db09]/35">02</div>
-          <h3 class="text-sm font-bold text-white">Nexus.vin +₹0.45 Execution</h3>
+          <h3 class="text-sm font-bold text-white">Nexus.vin <span class="dyn-margin-signed-inr">+₹0.45</span> Execution</h3>
           <p class="text-xs text-[#8c9c91] leading-relaxed">
-            Computes instant Nexus selling payouts (<span class="font-mono text-white">Actual + ₹0.45</span>) with 1-click Chrome Bookmarklet portal push.
+            Computes instant Nexus selling payouts (<span class="font-mono text-white">Actual <span class="dyn-margin-signed-inr">+₹0.45</span></span>) with 1-click Chrome Bookmarklet portal push.
           </p>
         </div>
         <div class="swap-card p-5 space-y-2">
@@ -326,7 +326,7 @@
           Aggregate Beldex Rates. <span class="text-[#00db09]">Lock Peak INR Value.</span>
         </h2>
         <p class="text-xs sm:text-sm text-[#8c9c91]">
-          Compare live KuCoin, CoinGecko &amp; Indian Exchange INR prices alongside Nexus.vin (+₹0.45 formula) updated every 2 minutes.
+          Compare live KuCoin, CoinGecko &amp; Indian Exchange INR prices alongside Nexus.vin (<span class="dyn-margin-signed-inr">+₹0.45</span> formula) updated every 2 minutes.
         </p>
       </section>
 
@@ -338,7 +338,7 @@
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="inline-flex items-center p-1 rounded-xl bg-[#060807] border border-white/10">
               <button type="button" id="btnModeFloating" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#00db09] text-[#040805] transition">
-                Floating Rate (+45p)
+                Floating Rate (<span class="dyn-margin-paise-badge">+45p</span>)
               </button>
               <button type="button" id="btnModeFixed" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#8c9c91] hover:text-white transition">
                 Target ₹7.50+
@@ -391,7 +391,7 @@
           <div class="swap-leg-box p-4 space-y-2">
             <div class="flex items-center justify-between text-xs text-[#8c9c91]">
               <span class="font-medium">You Receive (Nexus Best Offer)</span>
-              <span class="text-[11px] font-mono text-[#00db09] font-semibold">+₹0.45/BDX Edge Applied</span>
+              <span class="text-[11px] font-mono text-[#00db09] font-semibold"><span class="dyn-margin-signed-inr">+₹0.45</span>/BDX Edge Applied</span>
             </div>
             <div class="flex items-center justify-between gap-3">
               <div id="swapReceiveInr" class="text-2xl sm:text-3xl font-black font-mono text-[#00db09] tabular-nums truncate">
@@ -410,7 +410,7 @@
 
           <!-- Primary Beldex Green Action CTA -->
           <button id="btnHeroOpenNexus" type="button" class="btn-beldex w-full py-3.5 px-5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2">
-            <span>View Nexus.vin Selling Portal (+₹0.45)</span>
+            <span>View Nexus.vin Selling Portal (<span class="dyn-margin-signed-inr">+₹0.45</span>)</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
@@ -435,7 +435,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded bg-[#00db09] text-[#040805] text-[10px] font-black uppercase tracking-wide">Nexus Portal</span>
                   <span class="text-sm font-bold text-white">Nexus.vin Selling Price</span>
-                  <span class="text-[10px] font-mono text-[#00db09] bg-[#00db09]/10 border border-[#00db09]/30 px-1.5 py-0.5 rounded">+45P ABOVE SPOT</span>
+                  <span class="text-[10px] font-mono text-[#00db09] bg-[#00db09]/10 border border-[#00db09]/30 px-1.5 py-0.5 rounded"><span class="dyn-margin-paise-upper">+45P</span> ABOVE SPOT</span>
                 </div>
                 <p class="text-[11px] text-[#8c9c91] mt-1 font-mono">
                   Per BDX: <strong id="nexusInrDisplay" class="text-[#00db09]">₹--</strong> <span id="nexusRateDisplay" class="text-[#5e6d63]">($--)</span>
@@ -732,7 +732,7 @@
            class="group p-3 rounded-xl bg-[#0e1310] hover:bg-[#141d16] border border-[#00db09]/35 hover:border-[#00db09] transition flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-bold text-white group-hover:text-[#00db09] transition">Nexus.vin</div>
-            <div class="text-[10px] font-mono text-[#8c9c91]">Selling Portal (+45p)</div>
+            <div class="text-[10px] font-mono text-[#8c9c91]">Selling Portal (<span class="dyn-margin-paise-badge">+45p</span>)</div>
           </div>
           <span class="text-xs font-mono text-[#00db09] group-hover:translate-x-0.5 transition-transform">&#8599;</span>
         </a>
@@ -854,7 +854,7 @@
 
       <form id="settingsForm" class="p-6 space-y-6 text-sm overflow-y-auto flex-1">
         <div class="space-y-3">
-          <h4 class="text-xs font-mono uppercase tracking-wider text-[#00db09] font-bold">1. INR Demand Thresholds &amp; Nexus +45p Formula</h4>
+          <h4 class="text-xs font-mono uppercase tracking-wider text-[#00db09] font-bold">1. INR Demand Thresholds &amp; Nexus <span class="dyn-margin-paise-badge">+45p</span> Formula</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label for="cfgSurgePct" class="block text-xs text-[#8c9c91] mb-1">30-Min Surge Threshold (%)</label>
@@ -1037,6 +1037,6 @@
   </div>
 
   <!-- Interactive UI Logic -->
-  <script src="app.js?v=20261215b"></script>
+  <script src="app.js?v=20261216a"></script>
 </body>
 </html>
