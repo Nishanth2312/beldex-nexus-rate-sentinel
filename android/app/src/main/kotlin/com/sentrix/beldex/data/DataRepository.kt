@@ -16,22 +16,37 @@ import org.json.JSONObject
 
 interface DataRepository {
     suspend fun fetchMarketSnapshot(settings: SentrixSettings): MarketSnapshot
-    suspend fun fetchAlertsHistory(): List<AlertRecord>
-    suspend fun loginAdmin(username: String, password: String): Result<String>
-    suspend fun simulateSurge(pct: Double, triggerAlerts: Boolean, baseInr: Double, token: String?): Pair<MarketSnapshot, AlertRecord>
+    suspend fun fetchAlertsHistory(cloudBackendUrl: String = ""): List<AlertRecord>
+    suspend fun loginAdmin(username: String, password: String, cloudBackendUrl: String = ""): Result<String>
+    suspend fun simulateSurge(
+        pct: Double,
+        triggerAlerts: Boolean,
+        baseInr: Double,
+        token: String?,
+        cloudBackendUrl: String = "",
+    ): Pair<MarketSnapshot, AlertRecord>
 }
 
 class DefaultDataRepository : DataRepository {
     // Waydroid host bridge & Android emulator loopback; gracefully falls back to public exchange APIs
     private val localBackendHosts = listOf("http://192.168.240.1:8088", "http://10.0.2.2:8088")
-    private val localBackendBase = "http://10.0.2.2:8088"
     private val rollingHistory = mutableListOf<PricePoint>()
+
+    private fun backendCandidates(cloudBackendUrl: String): List<String> {
+        val cleaned = cloudBackendUrl.trim().trimEnd('/')
+        return buildList {
+            if (cleaned.startsWith("http://") || cleaned.startsWith("https://")) {
+                add(cleaned)
+            }
+            addAll(localBackendHosts)
+        }.distinct()
+    }
 
     override suspend fun fetchMarketSnapshot(settings: SentrixSettings): MarketSnapshot = withContext(Dispatchers.IO) {
         val nowTime = SimpleDateFormat("hh:mm:ss a", Locale.US).format(Date())
 
-        // 1. Try local Sentrix FastAPI backend first (full accuracy + synced DB history)
-        val backendResult = localBackendHosts.firstNotNullOfOrNull { host ->
+        // 1. Try configured Cloud API URL or local Sentrix FastAPI backend first
+        val backendResult = backendCandidates(settings.cloudBackendUrl).firstNotNullOfOrNull { host ->
             runCatching {
                 val diffJson = httpGetJson("$host/api/rates/diff-30m", connectMs = 800, readMs = 1500)
                 val obj = JSONObject(diffJson)
@@ -236,9 +251,11 @@ class DefaultDataRepository : DataRepository {
         )
     }
 
-    override suspend fun fetchAlertsHistory(): List<AlertRecord> = withContext(Dispatchers.IO) {
+    override suspend fun fetchAlertsHistory(cloudBackendUrl: String): List<AlertRecord> = withContext(Dispatchers.IO) {
+        val raw = backendCandidates(cloudBackendUrl).firstNotNullOfOrNull { host ->
+            runCatching { httpGetJson("$host/api/alerts/history?limit=20", 1500, 2500) }.getOrNull()
+        } ?: return@withContext emptyList()
         runCatching {
-            val raw = httpGetJson("$localBackendBase/api/alerts/history?limit=20", 1200, 2000)
             val arr = JSONArray(raw)
             (0 until arr.length()).mapNotNull { i ->
                 val obj = arr.optJSONObject(i) ?: return@mapNotNull null
@@ -257,18 +274,21 @@ class DefaultDataRepository : DataRepository {
         }.getOrElse { emptyList() }
     }
 
-    override suspend fun loginAdmin(username: String, password: String): Result<String> = withContext(Dispatchers.IO) {
-        val backendAttempt = runCatching {
-            val payload = JSONObject().put("username", username).put("password", password)
-            val res = httpPostJson("$localBackendBase/api/admin/login", payload.toString(), null, 1500, 2500)
-            val obj = JSONObject(res)
-            val token = obj.optString("token", "")
-            if (token.isNotBlank()) return@withContext Result.success(token)
+    override suspend fun loginAdmin(username: String, password: String, cloudBackendUrl: String): Result<String> = withContext(Dispatchers.IO) {
+        val payload = JSONObject().put("username", username).put("password", password).toString()
+        var lastErr: Throwable? = null
+        for (host in backendCandidates(cloudBackendUrl)) {
+            val attempt = runCatching {
+                val res = httpPostJson("$host/api/admin/login", payload, null, 1800, 3000)
+                val token = JSONObject(res).optString("token", "")
+                if (token.isNotBlank()) return@withContext Result.success(token)
+            }
+            if (attempt.isFailure) lastErr = attempt.exceptionOrNull()
         }
         if (username.trim() == "admin" && password == "Admin@Beldex2026!") {
             Result.success("local-admin-session")
         } else {
-            val msg = backendAttempt.exceptionOrNull()?.message
+            val msg = lastErr?.message
             Result.failure(IllegalArgumentException(if (msg?.contains("401") == true) "Invalid admin credentials" else "Invalid username or password"))
         }
     }
@@ -278,14 +298,16 @@ class DefaultDataRepository : DataRepository {
         triggerAlerts: Boolean,
         baseInr: Double,
         token: String?,
+        cloudBackendUrl: String,
     ): Pair<MarketSnapshot, AlertRecord> = withContext(Dispatchers.IO) {
         val nowTime = SimpleDateFormat("hh:mm:ss a", Locale.US).format(Date())
         if (token != null && token != "local-admin-session") {
-            runCatching {
-                val body = JSONObject()
-                    .put("surge_pct", pct)
-                    .put("trigger_alerts", triggerAlerts)
-                httpPostJson("$localBackendBase/api/alerts/simulate-surge", body.toString(), token, 2000, 4000)
+            val body = JSONObject()
+                .put("surge_pct", pct)
+                .put("trigger_alerts", triggerAlerts)
+                .toString()
+            backendCandidates(cloudBackendUrl).firstNotNullOfOrNull { host ->
+                runCatching { httpPostJson("$host/api/alerts/simulate-surge", body, token, 2000, 4500) }.getOrNull()
             }
         }
         val simulatedInr = baseInr * (1.0 + pct / 100.0)

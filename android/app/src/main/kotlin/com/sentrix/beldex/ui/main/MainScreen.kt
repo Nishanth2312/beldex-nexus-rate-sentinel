@@ -1138,6 +1138,7 @@ private fun AlertsAndAdminPage(
     var premiumInrText by remember(state.settings) { mutableStateOf(state.settings.nexusPremiumInr.toString()) }
     var cooldownText by remember(state.settings) { mutableStateOf(state.settings.emailCooldownMinutes.toString()) }
     var emailToText by remember(state.settings) { mutableStateOf(state.settings.emailTo) }
+    var cloudUrlText by remember(state.settings) { mutableStateOf(state.settings.cloudBackendUrl) }
     var emailEnabled by remember(state.settings) { mutableStateOf(state.settings.emailEnabled) }
     var smsEnabled by remember(state.settings) { mutableStateOf(state.settings.smsEnabled) }
 
@@ -1236,6 +1237,7 @@ private fun AlertsAndAdminPage(
                 CompactAdminField("Cooldown (Min)", cooldownText, { cooldownText = it }, state.isAdminUnlocked, Modifier.weight(1f))
             }
             CompactAdminField("Google SMTP Recipient", emailToText, { emailToText = it }, state.isAdminUnlocked, Modifier.fillMaxWidth(), isNumber = false)
+            CompactAdminField("Cloud Backend URL (Optional https://...)", cloudUrlText, { cloudUrlText = it }, state.isAdminUnlocked, Modifier.fillMaxWidth(), isNumber = false)
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Google SMTP (30m Digest & ₹7.50+ Header)", color = TextSecondary, fontSize = 12.sp)
@@ -1263,6 +1265,7 @@ private fun AlertsAndAdminPage(
                             nexusPremiumInr = premiumInrText.toDoubleOrNull() ?: state.settings.nexusPremiumInr,
                             emailCooldownMinutes = cooldownText.toIntOrNull() ?: state.settings.emailCooldownMinutes,
                             emailTo = emailToText.trim(),
+                            cloudBackendUrl = cloudUrlText.trim(),
                             emailEnabled = emailEnabled,
                             smsEnabled = smsEnabled,
                         ),

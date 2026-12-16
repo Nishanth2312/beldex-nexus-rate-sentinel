@@ -23,6 +23,7 @@ class AndroidPrefsStore(context: Context) : SettingsStore {
             emailEnabled = prefs.getBoolean("email_enabled", true),
             emailTo = prefs.getString("email_to", "nishanthvs23@gmail.com") ?: "nishanthvs23@gmail.com",
             smsEnabled = prefs.getBoolean("sms_enabled", false),
+            cloudBackendUrl = prefs.getString("cloud_backend_url", "") ?: "",
         )
     }
 
@@ -37,6 +38,7 @@ class AndroidPrefsStore(context: Context) : SettingsStore {
             .putBoolean("email_enabled", settings.emailEnabled)
             .putString("email_to", settings.emailTo)
             .putBoolean("sms_enabled", settings.smsEnabled)
+            .putString("cloud_backend_url", settings.cloudBackendUrl.trim())
             .apply()
     }
 

@@ -72,10 +72,16 @@ class MainScreenViewModelTest {
         vm.refreshAll()
         vm.attemptAdminLogin("admin", "Admin@Beldex2026!")
 
-        vm.updateAdminSettings(SentrixSettings(nexusPremiumInr = 0.40))
+        vm.updateAdminSettings(
+            SentrixSettings(
+                nexusPremiumInr = 0.40,
+                cloudBackendUrl = "https://sentrix-cloud.example.com/",
+            ),
+        )
         assertEquals("+40p", vm.uiState.value.paiseSignedText)
         assertEquals("+₹0.40", vm.uiState.value.signedMarginInrText)
         assertEquals("40 Paise", vm.uiState.value.paiseWordText)
+        assertEquals("https://sentrix-cloud.example.com/", vm.uiState.value.settings.cloudBackendUrl)
 
         // Variable daily spot override of ₹6.90 vs actual ₹6.40 => +₹0.50 (+50p)
         vm.applyManualNexusRate(6.90)
@@ -99,9 +105,9 @@ private class FakeSentrixRepository : DataRepository {
             updatedAtLabel = "12:00 PM",
         )
 
-    override suspend fun fetchAlertsHistory(): List<AlertRecord> = emptyList()
+    override suspend fun fetchAlertsHistory(cloudBackendUrl: String): List<AlertRecord> = emptyList()
 
-    override suspend fun loginAdmin(username: String, password: String): Result<String> =
+    override suspend fun loginAdmin(username: String, password: String, cloudBackendUrl: String): Result<String> =
         if (username == "admin" && password == "Admin@Beldex2026!") {
             Result.success("fake-token")
         } else {
@@ -113,6 +119,7 @@ private class FakeSentrixRepository : DataRepository {
         triggerAlerts: Boolean,
         baseInr: Double,
         token: String?,
+        cloudBackendUrl: String,
     ): Pair<MarketSnapshot, AlertRecord> {
         val bumped = baseInr * (1.0 + pct / 100.0)
         return MarketSnapshot(currentInr = bumped, past30mInr = baseInr) to AlertRecord(

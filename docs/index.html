@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261215b" />
+  <link rel="stylesheet" href="styles.css?v=20261216b" />
 </head>
 <body class="bg-[#060807] text-[#f4f7f5] font-sans antialiased selection:bg-[#00db09]/30 selection:text-[#00db09]">
 
@@ -64,6 +64,10 @@
 
           <button id="btnOpenNexusModal" class="px-3 py-1.5 rounded-lg bg-[#0e1310] hover:bg-[#00db09]/10 border border-[#00db09]/35 text-xs font-medium text-[#00db09] flex items-center gap-1.5 transition">
             <span>Nexus Sync</span>
+          </button>
+
+          <button id="btnOpenApkModal" type="button" class="px-3 py-1.5 rounded-lg bg-[#0e1310] hover:bg-[#00db09]/10 border border-[#00db09]/35 text-xs font-medium text-[#00db09] flex items-center gap-1.5 transition" title="Download & share Sentrix Android APK">
+            <span>Android APK</span>
           </button>
 
           <div id="adminAuthArea" class="flex items-center gap-2">
@@ -787,6 +791,12 @@
         <div class="text-[#8c9c91] font-mono">
           SENTRIX &bull; Security &bull; Precision &bull; Intelligence
         </div>
+        <a id="footerApkDownloadLink"
+           href="https://github.com/Nishanth2312/beldex-nexus-rate-sentinel/releases/latest/download/sentrix-beldex-android.apk"
+           download="sentrix-beldex-android.apk"
+           class="px-3 py-1 rounded-lg bg-[#0e1310] hover:bg-[#00db09]/15 border border-[#00db09]/40 text-[#00db09] font-mono font-semibold transition">
+          Download Android APK (12.3 MB)
+        </a>
         <div class="font-semibold text-[#c9d4cc] flex items-center gap-1.5">
           <span>Designed &amp; Loved with</span>
           <span class="text-[#00db09] font-extrabold">Braddy &#9829;</span>
@@ -1036,7 +1046,65 @@
     </div>
   </div>
 
+  <!-- Modal 5: Share & Download Android APK (Native Modal Dialog) -->
+  <dialog id="apkDownloadDialog" closedby="any" aria-labelledby="apkDialogTitle"
+          class="sentrix-dialog m-auto p-0 bg-transparent border-0 max-w-lg w-[calc(100%-2rem)] text-[#f4f7f5]">
+    <div class="swap-modal w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
+        <div>
+          <h1 id="apkDialogTitle" class="text-lg font-bold text-white">Sentrix Android APK</h1>
+          <p class="text-xs text-[#8c9c91]">Direct GitHub Release download &amp; cloud mobile testing</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" value="close" aria-label="Close Android APK dialog"
+                  class="text-[#8c9c91] hover:text-white text-xl font-bold px-2 py-0.5 rounded">&times;</button>
+        </form>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs sm:text-sm">
+        <div class="p-4 rounded-xl bg-[#060807] border border-[#00db09]/35 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[#00db09] uppercase text-xs font-mono">sentrix-beldex-android.apk</span>
+            <span class="px-2 py-0.5 rounded bg-[#00db09]/15 text-[#00db09] border border-[#00db09]/35 text-[10px] font-mono font-bold">v1.0.0 &bull; 12.3 MB</span>
+          </div>
+          <p class="text-xs text-[#c9d4cc]">
+            Works standalone on any Android phone over 4G/5G/Wi-Fi using live CoinGecko, KuCoin, CoinPaprika &amp; CoinDCX market feeds.
+          </p>
+          <div class="text-[11px] font-mono text-[#8c9c91] break-all">
+            https://github.com/Nishanth2312/beldex-nexus-rate-sentinel/releases/latest/download/sentrix-beldex-android.apk
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <a id="apkDirectDownloadAnchor"
+             href="https://github.com/Nishanth2312/beldex-nexus-rate-sentinel/releases/latest/download/sentrix-beldex-android.apk"
+             download="sentrix-beldex-android.apk"
+             class="btn-beldex flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold text-center">
+            Download APK Now
+          </a>
+          <button type="button" id="btnCopyApkLink"
+                  class="py-2.5 px-4 rounded-xl bg-[#060807] hover:bg-[#141b16] border border-[#00db09]/40 text-xs font-bold text-[#00db09] transition">
+            Copy Share Link
+          </button>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#060807] border border-white/10 space-y-1.5 text-xs text-[#8c9c91]">
+          <div class="font-semibold text-white">Testing on another phone through Cloud:</div>
+          <p>1. Open the link on your second phone &rarr; allow <span class="text-white">Install unknown apps</span>.</p>
+          <p>2. Optional: in Android <span class="text-white">Alerts &amp; Admin</span>, paste your HTTPS cloud/tunnel URL under <span class="text-white">Cloud Backend URL</span> for shared 30m history &amp; SMTP/SMS alerts.</p>
+        </div>
+
+        <form method="dialog" class="flex justify-end">
+          <button type="submit" value="close" autofocus
+                  class="px-4 py-2 rounded-lg bg-[#060807] hover:bg-[#141b16] border border-white/15 text-xs font-medium text-[#c9d4cc]">
+            Close
+          </button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Interactive UI Logic -->
-  <script src="app.js?v=20261216a"></script>
+  <script src="app.js?v=20261216b"></script>
 </body>
 </html>

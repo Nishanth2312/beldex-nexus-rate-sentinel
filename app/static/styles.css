@@ -255,6 +255,18 @@ body {
   background: #00db09;
 }
 
+/* Native Modal Dialogs */
+dialog.sentrix-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.sentrix-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0.84);
+  backdrop-filter: blur(4px);
+}
+
 @media (forced-colors: active) {
   .swap-card, .swap-widget-shell, .swap-leg-box, .swap-offer-card, .btn-beldex {
     border: 1px solid ButtonText;

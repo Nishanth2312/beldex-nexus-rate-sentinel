@@ -2021,6 +2021,51 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // Native Android APK Share & Cloud Download Dialog
+  const apkDialog = document.getElementById('apkDownloadDialog');
+  const btnOpenApkModal = document.getElementById('btnOpenApkModal');
+  const btnCopyApkLink = document.getElementById('btnCopyApkLink');
+  const apkReleaseUrl = 'https://github.com/Nishanth2312/beldex-nexus-rate-sentinel/releases/latest/download/sentrix-beldex-android.apk';
+
+  if (btnOpenApkModal && apkDialog) {
+    btnOpenApkModal.addEventListener('click', () => {
+      if (typeof apkDialog.showModal === 'function') {
+        apkDialog.showModal();
+      } else {
+        window.open(apkReleaseUrl, '_blank', 'noopener');
+      }
+    });
+
+    apkDialog.addEventListener('close', () => {
+      apkDialog.returnValue = '';
+    });
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outsideDialog = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      apkDialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = outsideDialog(e, apkDialog);
+      });
+      apkDialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outsideDialog(e, apkDialog)) apkDialog.close();
+      });
+    }
+  }
+
+  if (btnCopyApkLink) {
+    btnCopyApkLink.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(apkReleaseUrl);
+        showToast('Android APK GitHub link copied — send it to your other mobile!', 'success');
+      } catch (e) {
+        showToast(apkReleaseUrl, 'info');
+      }
+    });
+  }
 });
 
 // Sync SwapSpace Dual-Leg Converter & Ranked Exchange Offers

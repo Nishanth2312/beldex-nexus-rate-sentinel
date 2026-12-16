@@ -193,7 +193,7 @@ class MainScreenViewModel(
             _uiState.update { it.copy(isLoading = showSpinner && it.isLoading, isRefreshing = true) }
             val currentSettings = _uiState.value.settings
             val snapshot = repository.fetchMarketSnapshot(currentSettings)
-            val alerts = repository.fetchAlertsHistory()
+            val alerts = repository.fetchAlertsHistory(currentSettings.cloudBackendUrl)
             _uiState.update { state ->
                 val combinedAlerts = if (alerts.isNotEmpty()) alerts else state.alertsHistory
                 val maybePeakAlert = checkAutomaticPeakOrSurge(snapshot, currentSettings, state.alertsHistory)
@@ -211,7 +211,7 @@ class MainScreenViewModel(
 
     fun attemptAdminLogin(username: String, password: String) {
         viewModelScope.launch {
-            val res = repository.loginAdmin(username, password)
+            val res = repository.loginAdmin(username, password, _uiState.value.settings.cloudBackendUrl)
             res.onSuccess { token ->
                 _uiState.update {
                     it.copy(
@@ -245,14 +245,19 @@ class MainScreenViewModel(
             _uiState.update { it.copy(showAdminDialog = true) }
             return
         }
-        settingsStore?.saveSettings(newSettings)
+        val cloudChanged = newSettings.cloudBackendUrl.trim() != _uiState.value.settings.cloudBackendUrl.trim()
+        val sanitized = newSettings.copy(cloudBackendUrl = newSettings.cloudBackendUrl.trim())
+        settingsStore?.saveSettings(sanitized)
         settingsStore?.saveManualOverride(null)
         _uiState.update {
             it.copy(
-                settings = newSettings,
+                settings = sanitized,
                 manualNexusOverrideInr = null,
-                toastMessage = "Admin configuration saved (+₹${String.format(java.util.Locale.US, "%.2f", newSettings.nexusPremiumInr)})",
+                toastMessage = "Admin configuration saved (+₹${String.format(java.util.Locale.US, "%.2f", sanitized.nexusPremiumInr)})",
             )
+        }
+        if (cloudChanged) {
+            refreshAll(showSpinner = false)
         }
     }
 
@@ -264,7 +269,13 @@ class MainScreenViewModel(
         viewModelScope.launch {
             val baseInr = _uiState.value.snapshot.currentInr
             val token = _uiState.value.adminToken
-            val (simSnapshot, record) = repository.simulateSurge(pct, dispatchAlerts, baseInr, token)
+            val (simSnapshot, record) = repository.simulateSurge(
+                pct,
+                dispatchAlerts,
+                baseInr,
+                token,
+                _uiState.value.settings.cloudBackendUrl,
+            )
             val notifTitle = if (simSnapshot.currentInr >= _uiState.value.settings.targetPeakInr) {
                 "URGENT PEAK ₹7.50+ BELDEX SELL ALERT!"
             } else {
