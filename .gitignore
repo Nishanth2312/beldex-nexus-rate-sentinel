@@ -7,3 +7,4 @@ venv/
 /data/
 app/data/
 .env
+guides_private/

@@ -24,6 +24,7 @@ class AndroidPrefsStore(context: Context) : SettingsStore {
             emailTo = prefs.getString("email_to", "nishanthvs23@gmail.com") ?: "nishanthvs23@gmail.com",
             smsEnabled = prefs.getBoolean("sms_enabled", false),
             cloudBackendUrl = prefs.getString("cloud_backend_url", "") ?: "",
+            themeMode = prefs.getString("theme_mode", "system") ?: "system",
         )
     }
 
@@ -39,6 +40,7 @@ class AndroidPrefsStore(context: Context) : SettingsStore {
             .putString("email_to", settings.emailTo)
             .putBoolean("sms_enabled", settings.smsEnabled)
             .putString("cloud_backend_url", settings.cloudBackendUrl.trim())
+            .putString("theme_mode", settings.themeMode)
             .apply()
     }
 

@@ -2,6 +2,60 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap');
 
 :root {
+  color-scheme: light dark;
+  --bg-main: #f2f7f3;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-sub: #e9f3ec;
+  --bg-input: #f7faf8;
+  --border-color: #cfe0d3;
+  --border-strong: #9ac3a3;
+
+  /* Accessible Light Beldex Green Tokens */
+  --brand-green: #008a06;
+  --brand-green-hover: #007205;
+  --brand-green-ink: #ffffff;
+  --brand-coral: #dc2626;
+  --accent-green: #008a06;
+  --accent-green-soft: #15803d;
+  --accent-green-glow: rgba(0, 138, 6, 0.20);
+  --accent-red: #dc2626;
+  --accent-red-glow: rgba(220, 38, 38, 0.20);
+
+  --text-main: #0b170e;
+  --text-secondary: #223a29;
+  --text-muted: #445e4b;
+  --text-dim: #58725f;
+  --backdrop-bg: rgba(15, 30, 18, 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-main: #060807;
+    --bg-elevated: #0b0e0c;
+    --bg-card: #0e1310;
+    --bg-card-sub: #141b16;
+    --bg-input: #080b09;
+    --border-color: #1c261f;
+    --border-strong: #27382b;
+    --brand-green: #00db09;
+    --brand-green-hover: #03c00b;
+    --brand-green-ink: #040805;
+    --brand-coral: #ef4444;
+    --accent-green: #00db09;
+    --accent-green-soft: #22c55e;
+    --accent-green-glow: rgba(0, 219, 9, 0.24);
+    --accent-red: #f43f5e;
+    --accent-red-glow: rgba(244, 63, 94, 0.22);
+    --text-main: #f4f7f5;
+    --text-secondary: #c9d4cc;
+    --text-muted: #8c9c91;
+    --text-dim: #5e6d63;
+    --backdrop-bg: rgba(0, 0, 0, 0.84);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
   --bg-main: #060807;
   --bg-elevated: #0b0e0c;
@@ -10,8 +64,6 @@
   --bg-input: #080b09;
   --border-color: #1c261f;
   --border-strong: #27382b;
-
-  /* Official Beldex Coin (BDX) Brand Accents */
   --brand-green: #00db09;
   --brand-green-hover: #03c00b;
   --brand-green-ink: #040805;
@@ -21,11 +73,36 @@
   --accent-green-glow: rgba(0, 219, 9, 0.24);
   --accent-red: #f43f5e;
   --accent-red-glow: rgba(244, 63, 94, 0.22);
-
   --text-main: #f4f7f5;
   --text-secondary: #c9d4cc;
   --text-muted: #8c9c91;
   --text-dim: #5e6d63;
+  --backdrop-bg: rgba(0, 0, 0, 0.84);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --bg-main: #f2f7f3;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-sub: #e9f3ec;
+  --bg-input: #f7faf8;
+  --border-color: #cfe0d3;
+  --border-strong: #9ac3a3;
+  --brand-green: #008a06;
+  --brand-green-hover: #007205;
+  --brand-green-ink: #ffffff;
+  --brand-coral: #dc2626;
+  --accent-green: #008a06;
+  --accent-green-soft: #15803d;
+  --accent-green-glow: rgba(0, 138, 6, 0.20);
+  --accent-red: #dc2626;
+  --accent-red-glow: rgba(220, 38, 38, 0.20);
+  --text-main: #0b170e;
+  --text-secondary: #223a29;
+  --text-muted: #445e4b;
+  --text-dim: #58725f;
+  --backdrop-bg: rgba(15, 30, 18, 0.45);
 }
 
 * {
@@ -45,6 +122,7 @@ body {
   line-height: 1.5;
   overflow-x: hidden;
   scrollbar-gutter: stable;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .font-mono {
@@ -82,8 +160,8 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .swap-card:hover,
@@ -92,17 +170,17 @@ body {
 }
 
 .swap-widget-shell {
-  background: #0b0f0c;
-  border: 1px solid #1f2b22;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
   border-radius: 20px;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.18);
 }
 
 .swap-leg-box {
-  background: #111713;
-  border: 1px solid #1e2a21;
+  background: var(--bg-card-sub);
+  border: 1px solid var(--border-color);
   border-radius: 14px;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.2s ease;
 }
 
 .swap-leg-box:focus-within {
@@ -110,21 +188,21 @@ body {
 }
 
 .swap-offer-card {
-  background: #0e1310;
-  border: 1px solid #1d2820;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 14px;
   transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
 .swap-offer-card:hover {
-  border-color: #2c4031;
-  background: #121914;
+  border-color: var(--border-strong);
+  background: var(--bg-card-sub);
 }
 
 .swap-offer-card.offer-best {
-  background: linear-gradient(135deg, rgba(0, 219, 9, 0.11) 0%, rgba(11, 15, 12, 0.96) 100%);
-  border: 1.5px solid rgba(0, 219, 9, 0.58);
-  box-shadow: 0 0 28px rgba(0, 219, 9, 0.08);
+  background: linear-gradient(135deg, var(--accent-green-glow) 0%, var(--bg-elevated) 100%);
+  border: 1.5px solid var(--brand-green);
+  box-shadow: 0 0 28px var(--accent-green-glow);
 }
 
 /* Badges */
@@ -172,11 +250,11 @@ body {
 }
 
 .nav-tab:hover {
-  color: #ffffff;
+  color: var(--text-main);
 }
 
 .nav-tab.active {
-  color: #ffffff;
+  color: var(--text-main);
   font-weight: 700;
 }
 
@@ -255,7 +333,14 @@ body {
   background: #00db09;
 }
 
-/* Native Modal Dialogs */
+/* Native & Legacy Modal Dialogs */
+#adminLoginModal.active,
+#settingsModal.active,
+#nexusModal.active,
+#simulateModal.active {
+  display: flex;
+}
+
 dialog.sentrix-dialog:modal {
   overscroll-behavior: contain;
 }
@@ -263,8 +348,116 @@ dialog.sentrix-dialog:modal {
 dialog.sentrix-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(0, 0, 0, 0.84);
+  background-color: var(--backdrop-bg);
   backdrop-filter: blur(4px);
+}
+
+/* Theme toggle button CSS-driven option visibility (light-dark friendly) */
+#btnThemeToggle .theme-opt-light { display: none; }
+#btnThemeToggle .theme-opt-dark { display: inline-flex; align-items: center; gap: 4px; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) #btnThemeToggle .theme-opt-light {
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) #btnThemeToggle .theme-opt-dark {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) #btnThemeToggle .theme-opt-light {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) #btnThemeToggle .theme-opt-dark {
+  display: none;
+}
+
+/* Adapt dark-first utility surface & ink classes seamlessly when rendered scheme is Light */
+@media (prefers-color-scheme: light) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .sentrix-adaptive,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body {
+    background-color: var(--bg-main) !important;
+    color: var(--text-main) !important;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) body {
+  background-color: var(--bg-main) !important;
+  color: var(--text-main) !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) header,
+:root:has(> head > meta[name="color-scheme"][content="light"]) footer,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .bg-\[\#060807\]\/90,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .bg-\[\#080b09\]\/95 {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .bg-\[\#060807\] {
+  background-color: #f2f7f3 !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .bg-\[\#0e1310\] {
+  background-color: #ffffff !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .bg-\[\#111713\] {
+  background-color: #e9f3ec !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .text-white,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .text-\[\#f4f7f5\],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .text-\[\#e5e8f0\] {
+  color: #0b170e !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .text-\[\#c9d4cc\] {
+  color: #223a29 !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .text-\[\#8c9c91\],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .text-\[\#9ca8a0\],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .text-\[\#5e6d63\] {
+  color: #445e4b !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .text-\[\#00db09\] {
+  color: #007a06 !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .border-white\/5,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .border-white\/10,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .border-white\/15 {
+  border-color: #c5dacb !important;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .table-wrapper thead {
+  background: #e9f3ec;
+}
+
+/* Also cover OS-light when meta stays "light dark" (System mode) */
+@media (prefers-color-scheme: light) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) header,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) footer,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .bg-\[\#060807\]\/90,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .bg-\[\#080b09\]\/95 {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .bg-\[\#060807\] { background-color: #f2f7f3 !important; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .bg-\[\#0e1310\] { background-color: #ffffff !important; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .bg-\[\#111713\] { background-color: #e9f3ec !important; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .text-white,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .text-\[\#f4f7f5\],
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .text-\[\#e5e8f0\] { color: #0b170e !important; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .text-\[\#c9d4cc\] { color: #223a29 !important; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .text-\[\#8c9c91\],
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .text-\[\#9ca8a0\],
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .text-\[\#5e6d63\] { color: #445e4b !important; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .text-\[\#00db09\] { color: #007a06 !important; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .border-white\/5,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .border-white\/10,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .border-white\/15 { border-color: #c5dacb !important; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .table-wrapper thead { background: #e9f3ec; }
 }
 
 @media (forced-colors: active) {

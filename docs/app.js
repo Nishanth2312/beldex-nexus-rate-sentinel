@@ -25,11 +25,71 @@ let audioContext = null;
 
 // Admin Authentication State
 let adminToken = localStorage.getItem('beldex_admin_token') || null;
+let adminUsername = localStorage.getItem('beldex_admin_username') || null;
 let isAdmin = false;
 
-// Default Admin Credentials (for UI reference & static demo verification)
-const DEFAULT_ADMIN_USER = "admin";
-const DEFAULT_ADMIN_PASS = "Admin@Beldex2026!";
+// SHA-256 credential digests ("username:password") for static GitHub Pages validation
+const STATIC_ADMIN_DIGESTS = {
+  admin: 'f1dcc366fa2f1649b271bdb7a50d12bda5145f51973234839c6ac1c9dc894246',
+  Harish: '877a5fc34a46378d2f090c528f70e91d9ad8c8e68957974fc946750f9914d742',
+  Karthik: 'a0fcbcaefda543c1400e578c272c5c0fc0ac3f2575f0b94bd0be175ccdb0256b',
+  Yogesh: '1fe39fa051367127eae75c5b4b30fbdf74afac0d4d7c3624760dcf27f8649a3e',
+};
+
+async function computeSha256Hex(raw) {
+  if (window.crypto && window.crypto.subtle) {
+    const bytes = new TextEncoder().encode(raw);
+    const hashBuf = await window.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  // Compact pure-JS SHA-256 fallback when accessed over non-localhost HTTP
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+  const msg = unescape(encodeURIComponent(raw));
+  const words = [];
+  for (let i = 0; i < msg.length; i++) words[i >> 2] |= (msg.charCodeAt(i) & 0xff) << (24 - (i % 4) * 8);
+  const bitLen = msg.length * 8;
+  words[bitLen >> 5] |= 0x80 << (24 - (bitLen % 32));
+  words[(((bitLen + 64) >> 9) << 4) + 15] = bitLen;
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w = new Array(64);
+  for (let i = 0; i < words.length; i += 16) {
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      if (t < 16) w[t] = words[i + t] | 0;
+      else {
+        const s0 = rotr(7, w[t - 15]) ^ rotr(18, w[t - 15]) ^ (w[t - 15] >>> 3);
+        const s1 = rotr(17, w[t - 2]) ^ rotr(19, w[t - 2]) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H = [H[0]+a|0, H[1]+b|0, H[2]+c|0, H[3]+d|0, H[4]+e|0, H[5]+f|0, H[6]+g|0, H[7]+h|0];
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+async function verifyStaticAdminCredentials(user, pass) {
+  const expected = STATIC_ADMIN_DIGESTS[user];
+  if (!expected) return false;
+  const actual = await computeSha256Hex(`${user}:${pass}`);
+  return actual === expected;
+}
 
 // Detect static GitHub Pages environment
 const isStaticHosted = window.location.hostname.includes('github.io') || 
@@ -115,7 +175,7 @@ function playAlertChime() {
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   const bg = type === 'success' ? 'bg-[#03c00b] text-[#040805] font-bold' : (type === 'error' ? 'bg-rose-600 text-white' : 'bg-[#00db09] text-[#040805] font-bold');
-  toast.className = `fixed bottom-4 right-4 ${bg} text-white px-4 py-3 rounded-lg shadow-xl text-xs font-semibold z-50 transition-all duration-300 transform translate-y-4 opacity-0`;
+  toast.className = `fixed bottom-4 right-4 ${bg} px-4 py-3 rounded-lg shadow-xl text-xs font-semibold z-50 transition-all duration-300 transform translate-y-4 opacity-0`;
   toast.textContent = message;
   document.body.appendChild(toast);
 
@@ -152,12 +212,12 @@ function updateAdminUI() {
 
   if (isAdmin) {
     if (banner) banner.classList.remove('hidden');
-    if (lockIcon) lockIcon.className = "fa-solid fa-shield-halved text-emerald-400";
-    if (btnText) btnText.textContent = "Admin Active (Logout)";
+    if (lockIcon) lockIcon.textContent = "🔓";
+    if (btnText) btnText.textContent = adminUsername ? `${adminUsername} (Lock)` : "Admin ON (Lock)";
   } else {
     if (banner) banner.classList.add('hidden');
-    if (lockIcon) lockIcon.className = "fa-solid fa-lock text-amber-400";
-    if (btnText) btnText.textContent = "Admin Login";
+    if (lockIcon) lockIcon.textContent = "🔒";
+    if (btnText) btnText.textContent = "Admin";
   }
 }
 
@@ -180,11 +240,18 @@ async function checkAdminSession() {
       headers: { 'Authorization': `Bearer ${adminToken}` }
     });
     if (res.ok) {
+      const profile = await res.json();
       isAdmin = true;
+      if (profile.username) {
+        adminUsername = profile.username;
+        try { localStorage.setItem('beldex_admin_username', adminUsername); } catch (e) {}
+      }
     } else {
       isAdmin = false;
+      adminUsername = null;
       adminToken = null;
       localStorage.removeItem('beldex_admin_token');
+      localStorage.removeItem('beldex_admin_username');
     }
   } catch (e) {
     // Backend offline: keep existing session if present
@@ -599,6 +666,35 @@ function initChart() {
       }
     }
   });
+}
+
+function isRenderedDarkScheme() {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  const stored = meta ? meta.content : 'light dark';
+  if (stored === 'dark') return true;
+  if (stored === 'light') return false;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function applyChartThemeColors() {
+  if (!priceChart) return;
+  const dark = isRenderedDarkScheme();
+  const gridColor = dark ? '#161e18' : '#d5e5d9';
+  const tickColor = dark ? '#8c9c91' : '#3e5745';
+  const lineGreen = dark ? '#00db09' : '#008a06';
+  const fillGreen = dark ? 'rgba(0, 219, 9, 0.12)' : 'rgba(0, 138, 6, 0.10)';
+  priceChart.data.datasets[0].borderColor = lineGreen;
+  priceChart.data.datasets[0].pointBackgroundColor = lineGreen;
+  priceChart.data.datasets[0].backgroundColor = fillGreen;
+  priceChart.options.plugins.legend.labels.color = tickColor;
+  priceChart.options.plugins.tooltip.backgroundColor = dark ? '#0e1310' : '#ffffff';
+  priceChart.options.plugins.tooltip.titleColor = dark ? '#f4f7f5' : '#0b170e';
+  priceChart.options.plugins.tooltip.bodyColor = lineGreen;
+  priceChart.options.scales.x.grid.color = gridColor;
+  priceChart.options.scales.x.ticks.color = tickColor;
+  priceChart.options.scales.y.grid.color = gridColor;
+  priceChart.options.scales.y.ticks.color = tickColor;
+  priceChart.update('none');
 }
 
 function renderChartData() {
@@ -1560,10 +1656,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isAdmin) {
       // Logout
       isAdmin = false;
+      adminUsername = null;
       adminToken = null;
       localStorage.removeItem('beldex_admin_token');
+      localStorage.removeItem('beldex_admin_username');
       updateAdminUI();
-      showToast('👋 Administrator logged out. Dashboard is in guest view mode.', 'info');
+      showToast('Administrator logged out. Dashboard is in view mode.', 'info');
     } else {
       openAdminModal();
     }
@@ -1573,21 +1671,16 @@ document.addEventListener('DOMContentLoaded', () => {
   if (quickLogoutBtn) {
     quickLogoutBtn.addEventListener('click', () => {
       isAdmin = false;
+      adminUsername = null;
       adminToken = null;
       localStorage.removeItem('beldex_admin_token');
+      localStorage.removeItem('beldex_admin_username');
       updateAdminUI();
-      showToast('👋 Administrator logged out.', 'info');
+      showToast('Administrator logged out.', 'info');
     });
   }
 
   document.getElementById('btnCloseAdminModal').addEventListener('click', closeAdminModal);
-
-  // Autofill Default Credentials button
-  document.getElementById('btnAutoFillAdmin').addEventListener('click', () => {
-    document.getElementById('adminUsernameInput').value = DEFAULT_ADMIN_USER;
-    document.getElementById('adminPasswordInput').value = DEFAULT_ADMIN_PASS;
-    showToast('✨ Credentials filled! Click Log In.', 'info');
-  });
 
   // Admin Login Form Submit
   document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
@@ -1598,17 +1691,19 @@ document.addEventListener('DOMContentLoaded', () => {
     errBox.classList.add('hidden');
 
     if (isStaticHosted) {
-      // Static validation
-      if (userVal === DEFAULT_ADMIN_USER && passVal === DEFAULT_ADMIN_PASS) {
+      const ok = await verifyStaticAdminCredentials(userVal, passVal);
+      if (ok) {
         isAdmin = true;
-        adminToken = "admin_session_" + Date.now();
+        adminUsername = userVal;
+        adminToken = 'admin_session_' + Date.now();
         localStorage.setItem('beldex_admin_token', adminToken);
+        localStorage.setItem('beldex_admin_username', adminUsername);
         updateAdminUI();
         closeAdminModal();
         playAlertChime();
-        showToast("🛡️ Administrator authenticated! Full access granted.", "success");
+        showToast(`Administrator ${adminUsername} authenticated! Full access granted.`, 'success');
       } else {
-        errBox.textContent = "Invalid username or password. Use default admin credentials shown above.";
+        errBox.textContent = 'Invalid username or password. Access restricted to authorized Sentrix admins.';
         errBox.classList.remove('hidden');
       }
       return;
@@ -1624,28 +1719,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await res.json();
       if (res.ok && data.token) {
         isAdmin = true;
+        adminUsername = data.username || userVal;
         adminToken = data.token;
         localStorage.setItem('beldex_admin_token', adminToken);
+        localStorage.setItem('beldex_admin_username', adminUsername);
         updateAdminUI();
         closeAdminModal();
         playAlertChime();
-        showToast("🛡️ Administrator authenticated! Full access granted.", "success");
+        showToast(`Administrator ${adminUsername} authenticated! Full access granted.`, 'success');
       } else {
-        errBox.textContent = data.detail || "Authentication failed. Check credentials.";
+        errBox.textContent = data.detail || 'Authentication failed. Check credentials.';
         errBox.classList.remove('hidden');
       }
     } catch (err) {
-      // Fallback check against default credentials
-      if (userVal === DEFAULT_ADMIN_USER && passVal === DEFAULT_ADMIN_PASS) {
+      const ok = await verifyStaticAdminCredentials(userVal, passVal);
+      if (ok) {
         isAdmin = true;
-        adminToken = "admin_session_" + Date.now();
+        adminUsername = userVal;
+        adminToken = 'admin_session_' + Date.now();
         localStorage.setItem('beldex_admin_token', adminToken);
+        localStorage.setItem('beldex_admin_username', adminUsername);
         updateAdminUI();
         closeAdminModal();
         playAlertChime();
-        showToast("🛡️ Admin authenticated locally.", "success");
+        showToast(`Admin ${adminUsername} authenticated locally.`, 'success');
       } else {
-        errBox.textContent = "Connection error: " + err.message;
+        errBox.textContent = 'Invalid credentials or backend offline.';
         errBox.classList.remove('hidden');
       }
     }
@@ -2021,6 +2120,46 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // Theme Toggle (Light / Dark Mode via meta[name="color-scheme"])
+  const btnThemeToggle = document.getElementById('btnThemeToggle');
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const darkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  if (btnThemeToggle && colorSchemeMeta) {
+    btnThemeToggle.addEventListener('click', () => {
+      const target = isRenderedDarkScheme() ? 'light' : 'dark';
+      const systemPrefersDark = darkMedia ? darkMedia.matches : true;
+      const matchesSystem = (target === 'dark') === systemPrefersDark;
+      try {
+        if (matchesSystem) {
+          localStorage.removeItem('color-scheme');
+          colorSchemeMeta.content = 'light dark';
+        } else {
+          localStorage.setItem('color-scheme', target);
+          colorSchemeMeta.content = target;
+        }
+      } catch (e) {
+        colorSchemeMeta.content = matchesSystem ? 'light dark' : target;
+      }
+      applyChartThemeColors();
+      showToast(`Switched to ${target === 'dark' ? 'Dark' : 'Light'} Mode`, 'info');
+    });
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'color-scheme' && colorSchemeMeta) {
+      const val = e.newValue;
+      colorSchemeMeta.content = (val === 'light' || val === 'dark') ? val : 'light dark';
+      applyChartThemeColors();
+    }
+  });
+
+  if (darkMedia && typeof darkMedia.addEventListener === 'function') {
+    darkMedia.addEventListener('change', () => applyChartThemeColors());
+  }
+
+  applyChartThemeColors();
 
   // Native Android APK Share & Cloud Download Dialog
   const apkDialog = document.getElementById('apkDownloadDialog');

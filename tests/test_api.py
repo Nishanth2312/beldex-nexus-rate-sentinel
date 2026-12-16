@@ -45,6 +45,23 @@ async def test_admin_auth_workflow():
         assert me_auth.status_code == 200
         assert me_auth.json()["username"] == settings.admin_username
 
+        # 5. Multi-admin accounts (Harish, Karthik, Yogesh)
+        for user, pwd in [
+            ("Harish", "Harish@Sentrix2026!"),
+            ("Karthik", "Karthik@Sentrix2026!"),
+            ("Yogesh", "Yogesh@Sentrix2026!"),
+        ]:
+            named_res = await ac.post("/api/auth/login", json={"username": user, "password": pwd})
+            assert named_res.status_code == 200
+            named_data = named_res.json()
+            assert named_data["username"] == user
+            me_named = await ac.get("/api/auth/me", headers={"Authorization": f"Bearer {named_data['token']}"})
+            assert me_named.status_code == 200
+            assert me_named.json()["username"] == user
+
+        cross_bad = await ac.post("/api/auth/login", json={"username": "Harish", "password": "Karthik@Sentrix2026!"})
+        assert cross_bad.status_code == 401
+
 @pytest.mark.asyncio
 async def test_nexus_status_and_sync():
     transport = ASGITransport(app=app)

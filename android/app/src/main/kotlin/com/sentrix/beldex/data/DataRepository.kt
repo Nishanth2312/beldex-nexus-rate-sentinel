@@ -5,6 +5,7 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -274,23 +275,39 @@ class DefaultDataRepository : DataRepository {
         }.getOrElse { emptyList() }
     }
 
+    private val authorizedAdminDigests = mapOf(
+        "admin" to "f1dcc366fa2f1649b271bdb7a50d12bda5145f51973234839c6ac1c9dc894246",
+        "Harish" to "877a5fc34a46378d2f090c528f70e91d9ad8c8e68957974fc946750f9914d742",
+        "Karthik" to "a0fcbcaefda543c1400e578c272c5c0fc0ac3f2575f0b94bd0be175ccdb0256b",
+        "Yogesh" to "1fe39fa051367127eae75c5b4b30fbdf74afac0d4d7c3624760dcf27f8649a3e",
+    )
+
     override suspend fun loginAdmin(username: String, password: String, cloudBackendUrl: String): Result<String> = withContext(Dispatchers.IO) {
-        val payload = JSONObject().put("username", username).put("password", password).toString()
+        val cleanUser = username.trim()
+        val cleanPass = password.trim()
+        val payload = JSONObject().put("username", cleanUser).put("password", cleanPass).toString()
         var lastErr: Throwable? = null
         for (host in backendCandidates(cloudBackendUrl)) {
             val attempt = runCatching {
-                val res = httpPostJson("$host/api/admin/login", payload, null, 1800, 3000)
+                val res = httpPostJson("$host/api/auth/login", payload, null, 1800, 3000)
                 val token = JSONObject(res).optString("token", "")
                 if (token.isNotBlank()) return@withContext Result.success(token)
             }
             if (attempt.isFailure) lastErr = attempt.exceptionOrNull()
         }
-        if (username.trim() == "admin" && password == "Admin@Beldex2026!") {
+        val expectedDigest = authorizedAdminDigests[cleanUser]
+        val actualDigest = sha256Hex("$cleanUser:$cleanPass")
+        if (expectedDigest != null && expectedDigest == actualDigest) {
             Result.success("local-admin-session")
         } else {
             val msg = lastErr?.message
             Result.failure(IllegalArgumentException(if (msg?.contains("401") == true) "Invalid admin credentials" else "Invalid username or password"))
         }
+    }
+
+    private fun sha256Hex(raw: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }
     }
 
     override suspend fun simulateSurge(

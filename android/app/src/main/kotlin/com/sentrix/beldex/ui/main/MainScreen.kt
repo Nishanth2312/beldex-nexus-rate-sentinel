@@ -5,14 +5,19 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +59,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -131,6 +137,25 @@ fun MainScreen(
         onResult = {},
     )
 
+    val systemDark = isSystemInDarkTheme()
+    val resolvedDark = when (state.settings.themeMode) {
+        "dark" -> true
+        "light" -> false
+        else -> systemDark
+    }
+
+    SideEffect {
+        val activity = context as? ComponentActivity
+        if (activity != null) {
+            val barStyle = if (resolvedDark) {
+                SystemBarStyle.dark(AndroidColor.parseColor("#060807"))
+            } else {
+                SystemBarStyle.light(AndroidColor.parseColor("#F2F7F3"), AndroidColor.parseColor("#F2F7F3"))
+            }
+            activity.enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        }
+    }
+
     LaunchedEffect(state.toastMessage) {
         state.toastMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
@@ -177,6 +202,8 @@ fun MainScreen(
         },
         onApplyManualNexusRate = resolvedViewModel::applyManualNexusRate,
         onDismissNexusSync = { resolvedViewModel.setNexusSyncDialogVisible(false) },
+        onSetThemeMode = resolvedViewModel::setThemeMode,
+        onToggleTheme = { resolvedViewModel.toggleThemeMode(resolvedDark) },
         modifier = modifier,
     )
 }
@@ -203,6 +230,71 @@ internal fun SentrixMainScaffold(
     onSimulateSurge: (Double) -> Unit = {},
     onApplyManualNexusRate: (Double?) -> Unit = {},
     onDismissNexusSync: () -> Unit = {},
+    onSetThemeMode: (String) -> Unit = {},
+    onToggleTheme: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    val systemDark = isSystemInDarkTheme()
+    val isDarkTheme = when (state.settings.themeMode) {
+        "dark" -> true
+        "light" -> false
+        else -> systemDark
+    }
+    SentrixTheme(darkTheme = isDarkTheme) {
+        SentrixMainScaffoldBody(
+            state = state,
+            isDarkTheme = isDarkTheme,
+            snackbarHostState = snackbarHostState,
+            onSelectTab = onSelectTab,
+            onRefreshNow = onRefreshNow,
+            onQuantityChange = onQuantityChange,
+            onSelectPreset = onSelectPreset,
+            onToggleSwapMode = onToggleSwapMode,
+            onOpenNexusSync = onOpenNexusSync,
+            onCopyNexusRate = onCopyNexusRate,
+            onSelectChartHours = onSelectChartHours,
+            onToggleChartCurrency = onToggleChartCurrency,
+            onOpenSellingLadder = onOpenSellingLadder,
+            onLadderScrollDone = onLadderScrollDone,
+            onToggleAdminDialog = onToggleAdminDialog,
+            onAttemptLogin = onAttemptLogin,
+            onDismissAdminDialog = onDismissAdminDialog,
+            onSaveSettings = onSaveSettings,
+            onSimulateSurge = onSimulateSurge,
+            onApplyManualNexusRate = onApplyManualNexusRate,
+            onDismissNexusSync = onDismissNexusSync,
+            onSetThemeMode = onSetThemeMode,
+            onToggleTheme = onToggleTheme,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun SentrixMainScaffoldBody(
+    state: SentrixUiState,
+    isDarkTheme: Boolean,
+    snackbarHostState: SnackbarHostState,
+    onSelectTab: (SentrixTab) -> Unit,
+    onRefreshNow: () -> Unit,
+    onQuantityChange: (String) -> Unit,
+    onSelectPreset: (Int) -> Unit,
+    onToggleSwapMode: (Boolean) -> Unit,
+    onOpenNexusSync: () -> Unit,
+    onCopyNexusRate: () -> Unit,
+    onSelectChartHours: (Int) -> Unit,
+    onToggleChartCurrency: () -> Unit,
+    onOpenSellingLadder: () -> Unit,
+    onLadderScrollDone: () -> Unit,
+    onToggleAdminDialog: () -> Unit,
+    onAttemptLogin: (String, String) -> Unit,
+    onDismissAdminDialog: () -> Unit,
+    onSaveSettings: (SentrixSettings) -> Unit,
+    onSimulateSurge: (Double) -> Unit,
+    onApplyManualNexusRate: (Double?) -> Unit,
+    onDismissNexusSync: () -> Unit,
+    onSetThemeMode: (String) -> Unit,
+    onToggleTheme: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -225,7 +317,9 @@ internal fun SentrixMainScaffold(
         topBar = {
             SentrixHeaderBar(
                 state = state,
+                isDarkTheme = isDarkTheme,
                 onRefreshNow = onRefreshNow,
+                onToggleTheme = onToggleTheme,
                 onToggleAdmin = onToggleAdminDialog,
             )
         },
@@ -281,6 +375,7 @@ internal fun SentrixMainScaffold(
                     SentrixTab.ALERTS_ADMIN -> AlertsAndAdminPage(
                         state = state,
                         onOpenAdminDialog = onToggleAdminDialog,
+                        onSetThemeMode = onSetThemeMode,
                         onSaveSettings = onSaveSettings,
                         onSimulateSurge = onSimulateSurge,
                     )
@@ -311,7 +406,9 @@ internal fun SentrixMainScaffold(
 @Composable
 private fun SentrixHeaderBar(
     state: SentrixUiState,
+    isDarkTheme: Boolean,
     onRefreshNow: () -> Unit,
+    onToggleTheme: () -> Unit,
     onToggleAdmin: () -> Unit,
 ) {
     Surface(
@@ -364,6 +461,21 @@ private fun SentrixHeaderBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    OutlinedButton(
+                        onClick = onToggleTheme,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        border = BorderStroke(1.dp, BeldexBorderStrong),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.height(32.dp),
+                    ) {
+                        Text(
+                            text = if (isDarkTheme) "Light" else "Dark",
+                            color = TextSecondary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+
                     OutlinedButton(
                         onClick = onRefreshNow,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -1129,6 +1241,7 @@ private fun LadderTierRow(label: String, priceInr: Double, qty: Double, accent: 
 private fun AlertsAndAdminPage(
     state: SentrixUiState,
     onOpenAdminDialog: () -> Unit,
+    onSetThemeMode: (String) -> Unit,
     onSaveSettings: (SentrixSettings) -> Unit,
     onSimulateSurge: (Double) -> Unit,
 ) {
@@ -1151,6 +1264,28 @@ private fun AlertsAndAdminPage(
     ) {
         Text("Alerts, Config & Admin Controls", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Black)
 
+        // Appearance Theme Card (Available to all users)
+        SwapCardShell {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Appearance Theme", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Current: ${state.settings.themeMode.replaceFirstChar { it.uppercase() }}", color = BeldexGreen, fontSize = 11.sp, fontFamily = MonoFont)
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("system" to "System", "light" to "Light Mode", "dark" to "Dark Mode").forEach { (modeKey, modeLabel) ->
+                    QuickPresetChip(
+                        label = modeLabel,
+                        selected = state.settings.themeMode == modeKey,
+                        onClick = { onSetThemeMode(modeKey) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+
         // Admin Gate Banner
         SwapCardShell(highlighted = state.isAdminUnlocked) {
             Row(
@@ -1160,7 +1295,7 @@ private fun AlertsAndAdminPage(
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        text = if (state.isAdminUnlocked) "Admin Session Active" else "Admin Credentials Required",
+                        text = if (state.isAdminUnlocked) "Admin Session Active (${state.adminUsername ?: "admin"})" else "Admin Credentials Required",
                         color = if (state.isAdminUnlocked) BeldexGreen else TextPrimary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
@@ -1169,7 +1304,7 @@ private fun AlertsAndAdminPage(
                         text = if (state.isAdminUnlocked) {
                             "Surge simulator, ₹7.50+ peak rules & Google SMTP unlocked."
                         } else {
-                            "Unlock admin settings (admin / Admin@Beldex2026!) to configure alerts or run simulations."
+                            "Sign in with your authorized Sentrix administrator credentials to configure alerts or run simulations."
                         },
                         color = TextMuted,
                         fontSize = 11.sp,
@@ -1449,16 +1584,11 @@ private fun AdminLoginModalDialog(
         title = { Text("Sentrix Admin Login", color = TextPrimary, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Default: admin / Admin@Beldex2026!", color = BeldexGreen, fontSize = 11.sp, fontFamily = MonoFont)
-                TextButton(
-                    onClick = {
-                        username = "admin"
-                        password = "Admin@Beldex2026!"
-                    },
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    Text("Auto-fill Admin Credentials", color = BeldexGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
+                Text(
+                    "Enter authorized Sentrix administrator credentials to unlock settings & alerts.",
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                )
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it },

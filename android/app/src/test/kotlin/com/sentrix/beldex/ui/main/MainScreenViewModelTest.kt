@@ -89,6 +89,30 @@ class MainScreenViewModelTest {
         assertEquals("+₹0.50", vm.uiState.value.signedMarginInrText)
         assertEquals("50 Paise", vm.uiState.value.paiseWordText)
     }
+
+    @Test
+    fun namedAdmins_andLightDarkThemeSwitch_workCleanly() = runTest(testDispatcher) {
+        val vm = MainScreenViewModel(FakeSentrixRepository(), enableAutoLoop = false)
+
+        vm.attemptAdminLogin("Harish", "WrongPassword")
+        assertFalse(vm.uiState.value.isAdminUnlocked)
+
+        listOf(
+            "Harish" to "Harish@Sentrix2026!",
+            "Karthik" to "Karthik@Sentrix2026!",
+            "Yogesh" to "Yogesh@Sentrix2026!",
+        ).forEach { (user, pass) ->
+            vm.lockAdminSession()
+            vm.attemptAdminLogin(user, pass)
+            assertTrue(vm.uiState.value.isAdminUnlocked)
+            assertEquals(user, vm.uiState.value.adminUsername)
+        }
+
+        vm.setThemeMode("light")
+        assertEquals("light", vm.uiState.value.settings.themeMode)
+        vm.toggleThemeMode(currentlyDark = false)
+        assertEquals("dark", vm.uiState.value.settings.themeMode)
+    }
 }
 
 private class FakeSentrixRepository : DataRepository {
@@ -107,12 +131,19 @@ private class FakeSentrixRepository : DataRepository {
 
     override suspend fun fetchAlertsHistory(cloudBackendUrl: String): List<AlertRecord> = emptyList()
 
-    override suspend fun loginAdmin(username: String, password: String, cloudBackendUrl: String): Result<String> =
-        if (username == "admin" && password == "Admin@Beldex2026!") {
-            Result.success("fake-token")
+    override suspend fun loginAdmin(username: String, password: String, cloudBackendUrl: String): Result<String> {
+        val valid = mapOf(
+            "admin" to "Admin@Beldex2026!",
+            "Harish" to "Harish@Sentrix2026!",
+            "Karthik" to "Karthik@Sentrix2026!",
+            "Yogesh" to "Yogesh@Sentrix2026!",
+        )
+        return if (valid[username] == password) {
+            Result.success("fake-token-$username")
         } else {
             Result.failure(IllegalArgumentException("Invalid"))
         }
+    }
 
     override suspend fun simulateSurge(
         pct: Double,

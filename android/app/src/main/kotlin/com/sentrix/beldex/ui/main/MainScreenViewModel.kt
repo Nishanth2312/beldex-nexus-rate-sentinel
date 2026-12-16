@@ -31,6 +31,7 @@ data class SentrixUiState(
     val chartInrPrimary: Boolean = true,
     val countdownSeconds: Int = 120,
     val isAdminUnlocked: Boolean = false,
+    val adminUsername: String? = null,
     val adminToken: String? = null,
     val adminError: String? = null,
     val showAdminDialog: Boolean = false,
@@ -167,6 +168,25 @@ class MainScreenViewModel(
         _uiState.update { it.copy(showAdminDialog = visible, adminError = null) }
     }
 
+    fun setThemeMode(mode: String) {
+        val normalized = when (mode.lowercase()) {
+            "light", "dark" -> mode.lowercase()
+            else -> "system"
+        }
+        val updated = _uiState.value.settings.copy(themeMode = normalized)
+        settingsStore?.saveSettings(updated)
+        _uiState.update {
+            it.copy(
+                settings = updated,
+                toastMessage = "Theme switched to ${normalized.replaceFirstChar { c -> c.uppercase() }} mode",
+            )
+        }
+    }
+
+    fun toggleThemeMode(currentlyDark: Boolean) {
+        setThemeMode(if (currentlyDark) "light" else "dark")
+    }
+
     fun setNexusSyncDialogVisible(visible: Boolean) {
         _uiState.update { it.copy(showNexusSyncDialog = visible) }
     }
@@ -210,16 +230,18 @@ class MainScreenViewModel(
     }
 
     fun attemptAdminLogin(username: String, password: String) {
+        val cleanUser = username.trim()
         viewModelScope.launch {
-            val res = repository.loginAdmin(username, password, _uiState.value.settings.cloudBackendUrl)
+            val res = repository.loginAdmin(cleanUser, password, _uiState.value.settings.cloudBackendUrl)
             res.onSuccess { token ->
                 _uiState.update {
                     it.copy(
                         isAdminUnlocked = true,
+                        adminUsername = cleanUser,
                         adminToken = token,
                         adminError = null,
                         showAdminDialog = false,
-                        toastMessage = "Admin session unlocked",
+                        toastMessage = "Admin session unlocked ($cleanUser)",
                     )
                 }
             }.onFailure { err ->
@@ -234,6 +256,7 @@ class MainScreenViewModel(
         _uiState.update {
             it.copy(
                 isAdminUnlocked = false,
+                adminUsername = null,
                 adminToken = null,
                 toastMessage = "Admin session locked",
             )

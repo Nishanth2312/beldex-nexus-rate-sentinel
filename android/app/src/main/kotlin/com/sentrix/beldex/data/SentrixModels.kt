@@ -58,6 +58,7 @@ data class SentrixSettings(
     val telegramEnabled: Boolean = false,
     val discordEnabled: Boolean = false,
     val cloudBackendUrl: String = "",
+    val themeMode: String = "system",
 )
 
 data class AlertRecord(

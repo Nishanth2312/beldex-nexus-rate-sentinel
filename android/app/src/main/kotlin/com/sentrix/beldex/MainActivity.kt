@@ -23,13 +23,10 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
-            SentrixTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = BeldexBlack,
-                ) {
-                    MainNavigation()
-                }
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                MainNavigation()
             }
         }
     }

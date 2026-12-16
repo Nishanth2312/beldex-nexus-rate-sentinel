@@ -1,15 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (e) {}
+  </script>
   <title>SENTRIX | Nexus.vin Beldex Portal — Security • Precision • Intelligence</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261216b" />
+  <link rel="stylesheet" href="styles.css?v=20261216c" />
 </head>
 <body class="bg-[#060807] text-[#f4f7f5] font-sans antialiased selection:bg-[#00db09]/30 selection:text-[#00db09]">
 
@@ -45,6 +54,11 @@
 
         <!-- Compact Header Controls -->
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btnThemeToggle" type="button" class="px-3 py-1.5 rounded-lg bg-[#0e1310] hover:bg-[#141b16] border border-white/10 text-xs font-medium flex items-center gap-1.5 transition text-[#c9d4cc]" title="Switch Light / Dark Mode">
+            <span class="theme-opt-light"><span aria-hidden="true">&#9728;&#65039;</span><span>Light</span></span>
+            <span class="theme-opt-dark"><span aria-hidden="true">&#127769;</span><span>Dark</span></span>
+          </button>
+
           <button id="btnAudioToggle" class="px-3 py-1.5 rounded-lg bg-[#0e1310] hover:bg-[#141b16] border border-white/10 text-xs font-medium flex items-center gap-1.5 transition text-[#c9d4cc]" title="Toggle Surge Audio">
             <span id="audioIcon">🔊</span>
             <span id="audioText" class="hidden md:inline">Sound On</span>
@@ -823,22 +837,19 @@
       </div>
 
       <form id="adminLoginForm" class="p-6 space-y-4">
-        <div class="p-3 rounded-lg bg-[#00db09]/10 border border-[#00db09]/35 text-xs text-[#e5e8f0] space-y-1">
-          <div class="font-semibold text-[#00db09]">Default Admin Credentials:</div>
-          <div>Username: <code class="px-1.5 py-0.5 rounded bg-[#060807] font-mono text-white">admin</code></div>
-          <div>Password: <code class="px-1.5 py-0.5 rounded bg-[#060807] font-mono text-white">Admin@Beldex2026!</code></div>
-          <button type="button" id="btnAutoFillAdmin" class="mt-1 text-[11px] text-[#00db09] underline hover:text-white">Auto-fill credentials</button>
+        <div class="p-3 rounded-lg bg-[#00db09]/10 border border-[#00db09]/35 text-xs text-[#e5e8f0]">
+          Authorized Sentrix administrator credentials required to modify alert thresholds, SMTP/SMS channels, Nexus margins, or simulations.
         </div>
 
         <div>
           <label for="adminUsernameInput" class="block text-xs font-medium text-[#c9d4cc] mb-1">Admin Username</label>
-          <input id="adminUsernameInput" type="text" required placeholder="admin"
+          <input id="adminUsernameInput" type="text" required autocomplete="username" placeholder="Enter admin username"
                  class="w-full px-3.5 py-2.5 rounded-lg bg-[#060807] border border-white/15 focus:border-[#00db09] outline-none text-sm font-mono text-white" />
         </div>
 
         <div>
           <label for="adminPasswordInput" class="block text-xs font-medium text-[#c9d4cc] mb-1">Admin Password</label>
-          <input id="adminPasswordInput" type="password" required placeholder="••••••••"
+          <input id="adminPasswordInput" type="password" required autocomplete="current-password" placeholder="Enter password"
                  class="w-full px-3.5 py-2.5 rounded-lg bg-[#060807] border border-white/15 focus:border-[#00db09] outline-none text-sm font-mono text-white" />
         </div>
 
@@ -1105,6 +1116,6 @@
   </dialog>
 
   <!-- Interactive UI Logic -->
-  <script src="app.js?v=20261216b"></script>
+  <script src="app.js?v=20261216c"></script>
 </body>
 </html>

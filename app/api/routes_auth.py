@@ -1,7 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from app.config import settings
-from app.services.auth import authenticate_admin_credentials, create_admin_token, require_admin, verify_admin_token
+from app.services.auth import (
+    authenticate_admin_credentials,
+    create_admin_token,
+    extract_token_username,
+    require_admin,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["Admin Authentication"])
 
@@ -15,21 +20,22 @@ class VerifyTokenRequest(BaseModel):
 @router.post("/login")
 async def admin_login(req: LoginRequest):
     """
-    Authenticates the Administrator and issues a secure session Bearer token.
+    Authenticates an Administrator and issues a secure session Bearer token.
     """
     if not authenticate_admin_credentials(req.username, req.password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid admin username or password. Access restricted to administrator."
+            detail="Invalid admin username or password. Access restricted to authorized administrators."
         )
 
-    token = create_admin_token(req.username.strip())
+    clean_user = req.username.strip()
+    token = create_admin_token(clean_user)
     return {
         "status": "success",
-        "message": "Admin authenticated successfully",
+        "message": f"Admin {clean_user} authenticated successfully",
         "token": token,
         "token_type": "bearer",
-        "username": settings.admin_username,
+        "username": clean_user,
         "role": "admin",
         "expires_in_hours": settings.admin_session_expiry_hours
     }
@@ -48,5 +54,5 @@ async def get_admin_profile(admin: str = Depends(require_admin)):
 
 @router.post("/verify")
 async def verify_token_endpoint(req: VerifyTokenRequest):
-    is_valid = verify_admin_token(req.token)
-    return {"valid": is_valid, "username": settings.admin_username if is_valid else None}
+    username = extract_token_username(req.token)
+    return {"valid": username is not None, "username": username}

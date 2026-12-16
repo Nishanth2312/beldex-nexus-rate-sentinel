@@ -56,6 +56,7 @@ fun SentrixShieldBadge(
     modifier: Modifier = Modifier,
     size: Dp = 36.dp,
 ) {
+    val inkColor = BeldexGreenInk
     Box(
         modifier = modifier
             .size(size)
@@ -77,7 +78,7 @@ fun SentrixShieldBadge(
             }
             drawPath(
                 path = shieldPath,
-                color = BeldexGreenInk,
+                color = inkColor,
                 style = Stroke(width = w * 0.11f, join = StrokeJoin.Round),
             )
             val checkPath = Path().apply {
@@ -87,7 +88,7 @@ fun SentrixShieldBadge(
             }
             drawPath(
                 path = checkPath,
-                color = BeldexGreenInk,
+                color = inkColor,
                 style = Stroke(width = w * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
@@ -177,14 +178,15 @@ fun AssetPillBadge(
 fun BeldexStatusPill(
     label: String,
     isActive: Boolean = true,
-    accentColor: Color = BeldexGreen,
+    accentColor: Color = Color.Unspecified,
     modifier: Modifier = Modifier,
 ) {
+    val resolvedAccent = if (accentColor == Color.Unspecified) BeldexGreen else accentColor
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(accentColor.copy(alpha = 0.13f))
-            .border(1.dp, accentColor.copy(alpha = 0.42f), RoundedCornerShape(50))
+            .background(resolvedAccent.copy(alpha = 0.13f))
+            .border(1.dp, resolvedAccent.copy(alpha = 0.42f), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -194,12 +196,12 @@ fun BeldexStatusPill(
                 modifier = Modifier
                     .size(6.dp)
                     .clip(CircleShape)
-                    .background(accentColor),
+                    .background(resolvedAccent),
             )
         }
         Text(
             text = label,
-            color = accentColor,
+            color = resolvedAccent,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = MonoFont,
@@ -301,6 +303,9 @@ fun BeldexPriceLineChart(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        val gridColor = BeldexBorder
+        val refLineColor = TextMuted.copy(alpha = 0.65f)
+        val lineGreen = BeldexGreen
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -314,7 +319,7 @@ fun BeldexPriceLineChart(
             for (g in 0..3) {
                 val y = (h / 3f) * g
                 drawLine(
-                    color = BeldexBorder,
+                    color = gridColor,
                     start = Offset(0f, y),
                     end = Offset(w, y),
                     strokeWidth = 1f,
@@ -324,7 +329,7 @@ fun BeldexPriceLineChart(
             // 30m Reference dashed line
             val refY = h - (((refs.last() - minVal) / span).toFloat() * h).coerceIn(0f, h)
             drawLine(
-                color = TextMuted.copy(alpha = 0.65f),
+                color = refLineColor,
                 start = Offset(0f, refY),
                 end = Offset(w, refY),
                 strokeWidth = 2f,
@@ -354,19 +359,19 @@ fun BeldexPriceLineChart(
             drawPath(
                 path = fillPath,
                 brush = Brush.verticalGradient(
-                    colors = listOf(BeldexGreen.copy(alpha = 0.25f), Color.Transparent),
+                    colors = listOf(lineGreen.copy(alpha = 0.25f), Color.Transparent),
                 ),
             )
             drawPath(
                 path = linePath,
-                color = BeldexGreen,
+                color = lineGreen,
                 style = Stroke(width = 4f, cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
 
             // Terminal live price dot
             val lastY = h - (((values.last() - minVal) / span).toFloat() * h).coerceIn(4f, h - 4f)
-            drawCircle(color = BeldexGreen.copy(alpha = 0.28f), radius = 12f, center = Offset(w, lastY))
-            drawCircle(color = BeldexGreen, radius = 5.5f, center = Offset(w, lastY))
+            drawCircle(color = lineGreen.copy(alpha = 0.28f), radius = 12f, center = Offset(w, lastY))
+            drawCircle(color = lineGreen, radius = 5.5f, center = Offset(w, lastY))
         }
 
         Spacer(modifier = Modifier.height(6.dp))
