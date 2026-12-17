@@ -42,7 +42,11 @@ data class SentrixUiState(
     val toastMessage: String? = null,
 ) {
     val parsedQuantity: Double
-        get() = bdxQuantityInput.toDoubleOrNull()?.coerceAtLeast(1.0) ?: settings.userHoldingsBdx
+        get() {
+            val trimmed = bdxQuantityInput.trim()
+            if (trimmed.isEmpty() || trimmed == ".") return 0.0
+            return (trimmed.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
+        }
 
     val actualInr: Double
         get() = snapshot.currentInr
@@ -144,8 +148,17 @@ class MainScreenViewModel(
     }
 
     fun updateBdxQuantity(input: String) {
-        val cleaned = input.filter { it.isDigit() || it == '.' }
-        _uiState.update { it.copy(bdxQuantityInput = cleaned) }
+        val sb = StringBuilder(input.length)
+        var seenDot = false
+        for (ch in input) {
+            if (ch.isDigit()) {
+                sb.append(ch)
+            } else if (ch == '.' && !seenDot) {
+                sb.append(ch)
+                seenDot = true
+            }
+        }
+        _uiState.update { it.copy(bdxQuantityInput = sb.toString()) }
     }
 
     fun selectPresetQuantity(amount: Int) {

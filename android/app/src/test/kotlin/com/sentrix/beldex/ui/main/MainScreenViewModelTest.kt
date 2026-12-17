@@ -113,6 +113,39 @@ class MainScreenViewModelTest {
         vm.toggleThemeMode(currentlyDark = false)
         assertEquals("dark", vm.uiState.value.settings.themeMode)
     }
+
+    @Test
+    fun lowAndFractionalBdxQuantities_updatePayoutsImmediatelyWithoutStickingOrClamping() = runTest(testDispatcher) {
+        val vm = MainScreenViewModel(FakeSentrixRepository(), enableAutoLoop = false)
+        vm.refreshAll()
+
+        // Typing "1" must immediately compute 1 BDX payout instead of sticking at 10,000 BDX
+        vm.updateBdxQuantity("1")
+        assertEquals(1.0, vm.uiState.value.parsedQuantity, 0.0001)
+        assertEquals(6.40, vm.uiState.value.regularPayoutInr, 0.001)
+        assertEquals(6.85, vm.uiState.value.nexusTotalPayoutInr, 0.001)
+        assertEquals(0.45, vm.uiState.value.nexusExtraProfitInr, 0.001)
+        assertEquals(6.85, vm.uiState.value.swapReceiveHeroInr, 0.001)
+
+        // Sub-unit decimals like "0.5" must not be clamped up to 1.0
+        vm.updateBdxQuantity("0.5")
+        assertEquals(0.5, vm.uiState.value.parsedQuantity, 0.0001)
+        assertEquals(3.425, vm.uiState.value.nexusTotalPayoutInr, 0.001)
+
+        // Explicit "0", ".", or clearing via backspace must immediately show zero instead of snapping to 10,000
+        vm.updateBdxQuantity("0")
+        assertEquals(0.0, vm.uiState.value.parsedQuantity, 0.0001)
+        assertEquals(0.0, vm.uiState.value.nexusTotalPayoutInr, 0.001)
+
+        vm.updateBdxQuantity("")
+        assertEquals(0.0, vm.uiState.value.parsedQuantity, 0.0001)
+        assertEquals(0.0, vm.uiState.value.nexusTotalPayoutInr, 0.001)
+
+        // Multiple dots are sanitized to a single decimal separator
+        vm.updateBdxQuantity("0.2.5")
+        assertEquals("0.25", vm.uiState.value.bdxQuantityInput)
+        assertEquals(0.25, vm.uiState.value.parsedQuantity, 0.0001)
+    }
 }
 
 private class FakeSentrixRepository : DataRepository {

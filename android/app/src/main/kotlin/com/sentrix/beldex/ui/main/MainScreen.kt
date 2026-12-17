@@ -653,7 +653,7 @@ private fun NexusPortalFirstPage(
                         listOf(1000 to "1K", 5000 to "5K", 10000 to "10K", 50000 to "50K").forEach { (amt, lbl) ->
                             QuickPresetChip(
                                 label = lbl,
-                                selected = state.parsedQuantity.toInt() == amt,
+                                selected = kotlin.math.abs(state.parsedQuantity - amt) < 0.0001,
                                 onClick = { onSelectPreset(amt) },
                             )
                         }
@@ -669,7 +669,7 @@ private fun NexusPortalFirstPage(
                         value = state.bdxQuantityInput,
                         onValueChange = onQuantityChange,
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         textStyle = TextStyle(
                             color = TextPrimary,
                             fontSize = 28.sp,
@@ -960,7 +960,7 @@ private fun MarketAggregatorPage(
                     Text("You Sell", color = TextMuted, fontSize = 11.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(1000 to "1K", 10000 to "10K", 50000 to "50K").forEach { (amt, lbl) ->
-                            QuickPresetChip(lbl, state.parsedQuantity.toInt() == amt, { onSelectPreset(amt) })
+                            QuickPresetChip(lbl, kotlin.math.abs(state.parsedQuantity - amt) < 0.0001, { onSelectPreset(amt) })
                         }
                     }
                 }
@@ -969,7 +969,7 @@ private fun MarketAggregatorPage(
                         value = state.bdxQuantityInput,
                         onValueChange = onQuantityChange,
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         textStyle = TextStyle(color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Black, fontFamily = MonoFont),
                         cursorBrush = SolidColor(BeldexGreen),
                         modifier = Modifier.weight(1f),
@@ -995,7 +995,7 @@ private fun MarketAggregatorPage(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = formatInr(state.swapReceiveHeroInr, 0),
+                        text = formatInr(state.swapReceiveHeroInr, if (state.swapReceiveHeroInr < 100.0) 2 else 0),
                         color = BeldexGreen,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,

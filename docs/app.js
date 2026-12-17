@@ -504,6 +504,34 @@ function updateNexusMenuUI() {
   calculateNexusReturns(actualInr, sellingInr, premiumInr);
 }
 
+function parseHoldingsInput(rawVal, fallback = 0) {
+  if (rawVal === undefined || rawVal === null) return fallback;
+  const str = String(rawVal).trim();
+  if (str === '' || str === '.') return 0;
+  const parsed = parseFloat(str);
+  if (!Number.isFinite(parsed) || parsed < 0) return fallback;
+  return parsed;
+}
+
+function syncPresetChipHighlights(holdings) {
+  const activeCls = ['bg-[#00db09]/15', 'border-[#00db09]/45', 'text-[#00db09]', 'font-bold'];
+  const inactiveCls = ['bg-[#060807]', 'hover:bg-[#141b16]', 'border-white/10', 'text-[#c9d4cc]'];
+  document.querySelectorAll('.btn-calc-preset, .btn-swap-preset').forEach(btn => {
+    const rawPreset = btn.dataset.amount ?? btn.dataset.swapAmount;
+    const presetVal = parseFloat(rawPreset);
+    const isMatch = Number.isFinite(presetVal) && Number.isFinite(holdings) && Math.abs(presetVal - holdings) < 1e-6;
+    if (isMatch) {
+      btn.classList.remove(...inactiveCls);
+      btn.classList.add(...activeCls);
+      btn.setAttribute('aria-pressed', 'true');
+    } else {
+      btn.classList.remove(...activeCls);
+      btn.classList.add(...inactiveCls);
+      btn.setAttribute('aria-pressed', 'false');
+    }
+  });
+}
+
 function calculateNexusReturns(actualInr, sellingInr, premiumInr) {
   if (actualInr === undefined || sellingInr === undefined || premiumInr === undefined) {
     const eff = getEffectiveNexusValues();
@@ -512,7 +540,8 @@ function calculateNexusReturns(actualInr, sellingInr, premiumInr) {
     premiumInr = eff.effectiveMarginInr;
   }
   const inputElem = document.getElementById('nexusCalcHoldingsInput');
-  const holdings = parseFloat(inputElem ? inputElem.value : 10000) || 10000;
+  const holdings = inputElem ? parseHoldingsInput(inputElem.value, 0) : 10000;
+  syncPresetChipHighlights(holdings);
   
   const regPayout = holdings * actualInr;
   const nexPayout = holdings * sellingInr;
@@ -574,7 +603,7 @@ function switchMainView(viewName) {
 
 function updateSellingLadder(curInr, curUsd) {
   const inputElem = document.getElementById('calcHoldingsInput');
-  const holdings = parseFloat(inputElem.value) || 10000;
+  const holdings = inputElem ? parseHoldingsInput(inputElem.value, 0) : 10000;
 
   const getTierStr = (mult) => {
     const targetInr = curInr * mult;
@@ -1371,7 +1400,7 @@ document.getElementById('settingsForm').addEventListener('submit', async (e) => 
   clientSettings.cooldown_minutes = parseInt(document.getElementById('cfgCooldown').value);
   clientSettings.target_sell_price_inr = parseFloat(document.getElementById('cfgTargetInr').value) || 0.0;
   clientSettings.target_sell_price_usd = parseFloat(document.getElementById('cfgTargetUsd').value) || 0.0;
-  clientSettings.user_holdings_bdx = parseFloat(document.getElementById('calcHoldingsInput').value) || 10000.0;
+  clientSettings.user_holdings_bdx = parseHoldingsInput(document.getElementById('calcHoldingsInput').value, 10000.0);
   
   const cfgNexusPrem = document.getElementById('cfgNexusPremiumInr');
   if (cfgNexusPrem) {
@@ -2025,13 +2054,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const nexusCalcInput = document.getElementById('nexusCalcHoldingsInput');
 
   const propagateHoldings = (rawVal, sourceEl) => {
-    const qty = Math.max(1, parseFloat(rawVal) || 10000);
+    const qty = parseHoldingsInput(rawVal, 0);
     if (typeof clientSettings !== 'undefined') {
       clientSettings.user_holdings_bdx = qty;
+      clientSettings._userEditedQty = true;
     }
-    syncSwapSpaceHero(sourceEl);
-    updateCalculator();
+    syncPresetChipHighlights(qty);
     calculateNexusReturns();
+    syncSwapSpaceHero(sourceEl);
+    if (typeof latestAnalysis !== 'undefined' && latestAnalysis) {
+      updateSellingLadder(latestAnalysis.current_price_inr, latestAnalysis.current_price_usd);
+    }
   };
 
   if (swapSellInput) {
@@ -2215,24 +2248,36 @@ function syncSwapSpaceHero(sourceEl) {
   const nexusCalcEl = document.getElementById('nexusCalcHoldingsInput');
 
   let rawHoldings;
-  if (sourceEl && sourceEl.value) {
-    rawHoldings = parseFloat(sourceEl.value);
+  if (sourceEl) {
+    rawHoldings = parseHoldingsInput(sourceEl.value, 0);
   } else if (calcEl && document.activeElement === calcEl) {
-    rawHoldings = parseFloat(calcEl.value);
+    rawHoldings = parseHoldingsInput(calcEl.value, 0);
   } else if (nexusCalcEl && document.activeElement === nexusCalcEl) {
-    rawHoldings = parseFloat(nexusCalcEl.value);
-  } else if (swapSellEl && swapSellEl.value) {
-    rawHoldings = parseFloat(swapSellEl.value);
-  } else if (calcEl && calcEl.value) {
-    rawHoldings = parseFloat(calcEl.value);
-  } else if (typeof clientSettings !== 'undefined' && clientSettings.user_holdings_bdx) {
-    rawHoldings = parseFloat(clientSettings.user_holdings_bdx);
+    rawHoldings = parseHoldingsInput(nexusCalcEl.value, 0);
+  } else if (swapSellEl && document.activeElement === swapSellEl) {
+    rawHoldings = parseHoldingsInput(swapSellEl.value, 0);
+  } else if (typeof clientSettings !== 'undefined' && clientSettings._userEditedQty) {
+    rawHoldings = parseHoldingsInput(clientSettings.user_holdings_bdx, 0);
+  } else if (nexusCalcEl) {
+    rawHoldings = parseHoldingsInput(nexusCalcEl.value, 10000);
+  } else if (swapSellEl) {
+    rawHoldings = parseHoldingsInput(swapSellEl.value, 10000);
+  } else if (calcEl) {
+    rawHoldings = parseHoldingsInput(calcEl.value, 10000);
+  } else if (typeof clientSettings !== 'undefined' && clientSettings.user_holdings_bdx != null) {
+    rawHoldings = parseHoldingsInput(clientSettings.user_holdings_bdx, 10000);
+  } else {
+    rawHoldings = 10000;
   }
-  const holdings = Math.max(1, rawHoldings || 10000);
+  const holdings = Math.max(0, Number.isFinite(rawHoldings) ? rawHoldings : 10000);
+  syncPresetChipHighlights(holdings);
 
   [swapSellEl, calcEl, nexusCalcEl].forEach(el => {
-    if (el && el !== sourceEl && document.activeElement !== el && parseFloat(el.value) !== holdings) {
-      el.value = holdings;
+    if (el && el !== sourceEl && document.activeElement !== el) {
+      const currentParsed = parseHoldingsInput(el.value, -1);
+      if (currentParsed !== holdings || (holdings === 0 && el.value !== '0')) {
+        el.value = holdings;
+      }
     }
   });
 
